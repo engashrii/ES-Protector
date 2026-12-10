@@ -1,0 +1,14 @@
+{
+  "deviceId": "band99",
+  "patientName": "AboElmajd",
+  "heartRate": 82,
+  "systolic": 120,
+  "diastolic": 78,
+  "respiratoryRate": 16,
+  "temperature": 36.8,
+  "signalQuality": 18,
+  "latitude": 30.5877,
+  "longitude": 31.502,
+  "source": "ESP32",
+  "receivedAt": "2026-11-18T22:38:22.964Z"
+}

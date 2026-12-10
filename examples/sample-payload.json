@@ -1,0 +1,12 @@
+{
+  "deviceId": "espband-01",
+  "patientName": "Test patient",
+  "heartRate": 82,
+  "systolic": 120,
+  "diastolic": 78,
+  "respiratoryRate": 16,
+  "temperature": 36.8,
+  "signalQuality": 18,
+  "latitude": 30.5877,
+  "longitude": 31.502
+}

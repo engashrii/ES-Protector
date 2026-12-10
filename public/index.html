@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ES PROTECTOR — Patient Monitoring, Live Location &amp; Emergency Dispatch</title>
+<meta name="description" content="ES PROTECTOR brings patient files, live vitals and indoor location into one screen, filters false alarms and calls emergency care the moment a patient truly deteriorates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%2323408e'/%3E%3Cpath d='M12 6v12M6 12h12' stroke='%23b3d8e0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   STYLES  (CSS). Colours live in :root below. Each block has a title.
+   ============================================================ */
+
+:root{
+  --sky:#b3d8e0; --sky2:#8cb0c3; --ocean:#2f6b8a; --ocean2:#1a4f6d; --navy:#23408e; --navy2:#385399;
+  --bg:#eef6f9; --bg2:#dcecf1; --surface:#fff; --line:#c5dde5;
+  --text:#10243f; --muted:#4a6b80;
+  --ok:#15803d; --amber:#b45309; --bad:#b91c1c;
+  --radius:14px;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4,h5{margin:0;line-height:1.18;letter-spacing:-.015em}
+p{margin:0}
+a{color:inherit}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:60;background:var(--ocean2);box-shadow:none}
+.nav-inner{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;color:#fff;letter-spacing:-.02em}
+.brand-mark{width:28px;height:28px;flex:none}
+.nav-links{display:flex;gap:26px;margin-left:auto}
+.nav-links a{text-decoration:none;font-size:14.5px;color:var(--sky);font-weight:500;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{margin-left:4px}
+
+/* buttons / chips / dots */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:4px;padding:13px 22px;font-size:14.5px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:transform .18s ease,background .18s,box-shadow .18s,border-color .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:none}
+.btn-primary:hover{background:var(--navy2)}
+.btn-ghost{background:#fff;border-color:var(--sky2);color:var(--ocean2)}
+.btn-ghost:hover{border-color:var(--navy);color:var(--navy)}
+.btn-danger{background:var(--bad);color:#fff;box-shadow:none}
+.btn-danger:hover{background:#991b1b}
+.btn-warn{background:#fcd34d;color:#4a3000}
+.btn-warn:hover{background:#fbbf24}
+.btn-sm{padding:9px 14px;font-size:13px;border-radius:4px}
+.btn-sky{background:var(--sky);color:var(--ocean2)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--muted);background:#fff;white-space:nowrap}
+.chip-teal{color:var(--ocean2);background:#e3f1f5;border-color:var(--sky)}
+.chip-green{color:var(--ok);background:#e2f5e9;border-color:#bfe5cc}
+.chip-amber{color:var(--amber);background:#fdf0d3;border-color:#f0d49a}
+.chip-red{color:var(--bad);background:#fde6e6;border-color:#f4bcbc}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;animation:none}
+.rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff6b78;margin-right:8px;animation:none}
+@keyframes ping{0%{box-shadow:none}70%{box-shadow:none}100%{box-shadow:none}}
+@keyframes blink{50%{opacity:.25}}
+
+/* hero */
+.hero-bg{position:relative;overflow:hidden;background:var(--bg2)}
+.hero-bg::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:var(--sky);opacity:.55;right:-140px;top:-200px}
+.hero-bg::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:34px solid var(--sky2);opacity:.28;left:-90px;bottom:-110px}
+.hero{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:76px 24px 80px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(38px,5.2vw,62px);font-weight:800;color:var(--navy)}
+.lede{max-width:560px;margin-top:20px;font-size:18px;color:var(--ocean2)}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero-copy>*{animation:none}
+.hero-copy>:nth-child(2){animation-delay:.12s}
+.hero-copy>:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.hero-visual{position:relative;padding:22px 0 26px}
+.monitor-card{background:var(--navy);border-radius:4px;padding:18px;color:#fff;box-shadow:none}
+.monitor-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.monitor-patient{display:flex;gap:10px;align-items:center}
+.monitor-patient b{display:block;font-size:15px}
+.monitor-patient span{font-size:12.5px;color:var(--sky)}
+.monitor-card .avatar{background:var(--navy2);color:#fff}
+.monitor-card .chip-green{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#b9f0cf}
+.monitor-ecg{position:relative;height:112px;margin:14px 0;border-radius:4px;overflow:hidden;background-color:#1b3478;background-image:linear-gradient(rgba(179,216,224,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(179,216,224,.09) 1px,transparent 1px);background-size:20px 20px}
+.monitor-ecg svg{width:100%;height:100%;display:block}
+.ecg-loop{animation:ecg 4.6s linear infinite}
+@keyframes ecg{to{transform:translateX(-600px)}}
+.ecg-bpm{position:absolute;right:12px;top:8px;font-size:12px;color:var(--sky)}
+.ecg-bpm b{color:#fff;font-size:15px}
+.monitor-vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.monitor-vitals div{background:rgba(255,255,255,.09);border-radius:4px;padding:9px 11px}
+.monitor-vitals span{display:block;font-size:11.5px;color:var(--sky)}
+.monitor-vitals b{font-size:22px;font-variant-numeric:tabular-nums}
+.monitor-vitals i{font-style:normal;font-size:11px;color:var(--sky);margin-left:3px}
+.monitor-ai{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:4px;background:rgba(179,216,224,.16);font-size:13px}
+.monitor-ai svg{width:20px;height:20px;flex:none;color:var(--sky)}
+.monitor-ai .conf{margin-left:auto;font-weight:700;color:var(--sky)}
+.float-badge{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ocean2);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:4px;box-shadow:none;animation:none}
+.float-badge svg{width:15px;height:15px;color:var(--navy)}
+.fb1{top:0;left:-18px}
+.fb2{bottom:0;right:-10px;animation-delay:-2.4s}
+.fb-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:none}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+/* stats band */
+.stats-band{background:var(--ocean2);color:#fff}
+.stats{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:30px 24px;border-left:1px solid rgba(179,216,224,.25)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--sky)}
+
+/* sections */
+.sec{max-width:1200px;margin:0 auto;padding:80px 24px 8px}
+.sec h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;color:var(--navy)}
+.sec-lead{margin-top:10px;max-width:640px;color:var(--muted)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+.feature{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s}
+.feature:hover{transform:translateY(-5px);box-shadow:none;border-color:var(--sky2)}
+.f-icon{width:46px;height:46px;border-radius:4px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.f-icon svg{width:23px;height:23px}
+.feature h3,.safety-card h3,.step h3{font-size:18px;font-weight:700;color:var(--ocean2)}
+.feature p,.safety-card p,.step p{margin-top:8px;color:var(--muted);font-size:15px}
+.feature:nth-child(even) .f-icon{background:var(--ocean)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:34px}
+.step{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .22s ease,box-shadow .22s}
+.step:hover{transform:translateY(-5px);box-shadow:none}
+.step:not(:last-child)::after{content:"";position:absolute;right:-34px;top:44px;width:34px;border-top:2px dashed var(--sky2)}
+.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.step-num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.step-top svg{width:30px;height:30px;color:var(--ocean)}
+.safety-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+.safety-card{background:var(--ocean2);color:#fff;border-radius:var(--radius);padding:24px}
+.safety-card h3{color:#fff}
+.safety-card p{color:var(--sky)}
+.safety-card .f-icon{background:var(--sky);color:var(--ocean2)}
+.disclaimer{margin-top:24px;display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:var(--radius);background:#d9ebf0;border-left:4px solid var(--navy);color:var(--text);font-size:14.5px}
+.disclaimer svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--navy)}
+
+/* demo */
+.band-sky{background:var(--bg2);margin-top:80px;padding-bottom:80px}
+.band-sky .sec{padding-top:72px}
+.console{margin-top:30px;background:#fff;border:1px solid var(--sky2);border-radius:4px;overflow:hidden;box-shadow:none}
+.console-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 18px;background:var(--navy);color:#fff}
+.console-live{font-weight:600;font-size:14px;display:flex;align-items:center}
+.console-live #clock{margin-left:10px;color:var(--sky);font-weight:500;font-variant-numeric:tabular-nums}
+.console-tools{display:flex;gap:8px;align-items:center}
+.console-top .btn-ghost{background:transparent;border-color:rgba(179,216,224,.5);color:#fff}
+.console-top .btn-ghost:hover{background:rgba(255,255,255,.1)}
+.console-top .btn-primary{background:var(--sky);color:var(--ocean2)}
+.console-grid{display:grid;grid-template-columns:260px minmax(0,1fr) 310px}
+.roster{border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6fafc}
+.roster-head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--ocean2)}
+.roster-head .count{background:var(--navy);color:#fff;border-radius:4px;padding:0 9px;font-size:12px;line-height:20px}
+.roster input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:4px;font-size:14px;background:#fff;color:var(--text)}
+.roster-list{display:flex;flex-direction:column;gap:6px;max-height:540px;overflow:auto}
+.patient{display:flex;align-items:center;gap:10px;padding:10px;border-radius:4px;cursor:pointer;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);transition:transform .15s,box-shadow .15s}
+.patient:hover{transform:translateX(3px)}
+.patient.s-watch{border-left-color:#d97706}
+.patient.s-critical{border-left-color:#dc2626;animation:none}
+.patient.sel{background:#e3f1f5;border-color:var(--sky2);box-shadow:none}
+.patient .avatar{width:34px;height:34px;font-size:12.5px}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.s-watch .status-dot{background:#d97706}
+.s-critical .status-dot{background:#dc2626}
+.patient-main{flex:1;min-width:0}
+.patient-name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.patient-sub{font-size:12px;color:var(--muted)}
+.spark{display:block;width:100%;height:16px;margin-top:3px}
+.patient-right{text-align:right;font-variant-numeric:tabular-nums}
+.patient-hr{font-weight:700;font-size:16px;color:var(--navy)}
+@keyframes glow{50%{box-shadow:none}}
+.pane-main{padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:4px;padding:10px 12px}
+.kpi:nth-child(2){border-top-color:#dc2626}
+.kpi:nth-child(3){border-top-color:var(--ocean)}
+.kpi:nth-child(4){border-top-color:var(--sky2)}
+.kpi-label{display:block;font-size:12.5px;color:var(--muted)}
+.kpi-value{font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi-value span{font-size:14px;margin-left:2px}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:#fff}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-head h3{font-size:16px;color:var(--ocean2)}
+.muted-sm{font-size:13px;color:var(--muted)}
+.mapwrap{position:relative;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+#map{display:block;width:100%;height:380px;z-index:0}
+.bldg{fill:#fff;stroke:var(--sky2);stroke-width:1.4}
+.bldg-icu{fill:#e6ecf8;stroke:var(--navy2)}
+.bldg-em{fill:#fdeeee;stroke:#e0a1a1}
+.bldg-label{font-size:11px;font-weight:700;fill:var(--ocean2);letter-spacing:.06em}
+.bldg-sub{font-size:8.5px;fill:var(--muted)}
+.road{stroke:var(--sky2);stroke-width:5;stroke-linecap:round;opacity:.55;fill:none}
+.road-dash{stroke:var(--sky2);stroke-width:1.4;stroke-dasharray:4 5;fill:none}
+.geofence{fill:rgba(35,64,142,.05);stroke:var(--navy);stroke-width:1.2;stroke-dasharray:5 4;animation:march 1.6s linear infinite}
+@keyframes march{to{stroke-dashoffset:-18}}
+.route-line{fill:none;stroke:#dc2626;stroke-width:2;stroke-dasharray:6 5;animation:march 1s linear infinite}
+.amb-siren{animation:siren .9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes siren{50%{transform:scale(1.7);opacity:.3}}
+.marker{cursor:pointer;transition:transform 1s linear}
+.marker .dot{fill:var(--ok)}
+.marker.watch .dot{fill:#d97706}
+.marker.critical .dot{fill:#dc2626}
+.marker .pulse{fill:var(--ok);opacity:.25;transform-box:fill-box;transform-origin:center;animation:none}
+.marker.watch .pulse{fill:#d97706}
+.marker.critical .pulse{fill:#dc2626;animation-duration:1.1s}
+@keyframes mpulse{0%{transform:scale(.7);opacity:.5}100%{transform:scale(2.4);opacity:0}}
+.marker .selring{fill:none;stroke:var(--navy);stroke-width:2;opacity:0}
+.marker.selected .selring{opacity:1}
+.marker .tag{font-size:9.5px;font-weight:700;fill:var(--ocean2);paint-order:stroke;stroke:#fff;stroke-width:3}
+.map-legend{z-index:800;position:absolute;left:10px;bottom:8px;display:flex;gap:12px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.9);padding:4px 10px;border-radius:4px}
+.lg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.map-foot{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.vitals-who{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--sky);color:var(--ocean2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.vitals-actions{display:flex;align-items:center;gap:8px}
+.ecg-strip{position:relative;height:88px;border-radius:4px;overflow:hidden;margin-bottom:12px;background-color:var(--navy);background-image:linear-gradient(rgba(179,216,224,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(179,216,224,.1) 1px,transparent 1px);background-size:18px 18px}
+.ecg-strip svg{width:100%;height:100%;display:block}
+.ecg-label{position:absolute;left:12px;top:7px;font-size:12px;color:var(--sky)}
+.ecg-label b{color:#fff}
+.vitals-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.vtile{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 4px;transition:background .3s,border-color .3s}
+.vtile>span:first-child{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.vtile b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
+.vtile i{font-style:normal;font-size:12px;color:var(--muted)}
+.vtile.warn{background:#fdf0d3;border-color:#f0d49a}
+.vtile.alarm{background:#fde6e6;border-color:#f4bcbc;animation:none}
+.trend{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
+.t-up{color:var(--bad)}.t-down{color:var(--amber)}
+.ai-note{margin-top:12px;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:4px;background:#e3f1f5;font-size:14px}
+.ai-note svg{width:20px;height:20px;flex:none;color:var(--ocean)}
+.ai-note.watch{background:#fdf0d3}.ai-note.watch svg{color:var(--amber)}
+.ai-note.alert{background:#fde6e6}.ai-note.alert svg{color:var(--bad)}
+.pane-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px;min-width:0;background:#f6fafc}
+.feed{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}
+.feed-item{display:flex;gap:10px;font-size:13.5px;animation:none}
+.fi-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--sky);color:var(--ocean2)}
+.fi-icon svg{width:13px;height:13px}
+.fi-watch .fi-icon{background:#fdf0d3;color:var(--amber)}
+.fi-alert .fi-icon{background:#fde6e6;color:var(--bad)}
+.fi-act .fi-icon{background:#e2f5e9;color:var(--ok)}
+.fi-filter .fi-icon{background:#e6ecf8;color:var(--navy)}
+.fi-time{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert-card{border:1px solid #f4bcbc;background:#fff;border-left:4px solid #dc2626;border-radius:4px;padding:10px 12px;font-size:13.5px;animation:none}
+.alert-card.resolved{border-color:var(--line);border-left-color:var(--sky2);animation:none;background:#fff}
+.alert-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.alert-tag{font-weight:700;color:var(--bad)}
+.alert-tag.ok{color:var(--ok)}
+.alert-card h5{font-size:14px;margin:4px 0 2px;color:var(--text)}
+.alert-actions{display:flex;gap:6px;margin-top:8px}
+.signals,.alert-outcome{color:var(--muted)}
+.alert-outcome svg{width:13px;height:13px;vertical-align:-2px;color:var(--ok)}
+.conf-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
+.conf-bar{flex:1;height:6px;border-radius:4px;background:var(--bg2);overflow:hidden}
+.conf-bar i{display:block;height:100%;background:var(--navy)}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+
+/* modals */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-backdrop{position:absolute;inset:0;background:rgba(16,36,63,.55);}
+.emergency-card,.file-card{position:relative;width:100%;background:#fff;border-radius:4px;box-shadow:none;max-height:90vh;overflow:auto;animation:none}
+.emergency-card{max-width:540px;border-top:5px solid var(--bad)}
+.file-card{max-width:620px;border-top:5px solid var(--navy)}
+.ec-head,.file-head{display:flex;align-items:center;gap:14px;padding:18px 20px 10px}
+.ec-head>div:nth-child(2){flex:1}
+.ec-phone{width:46px;height:46px;border-radius:50%;background:var(--bad);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;animation:ring 1.2s ease-out infinite}
+.ec-phone svg{width:22px;height:22px}
+.emergency-card.connected .ec-phone{background:var(--ok);animation:none}
+@keyframes ring{0%{box-shadow:none}100%{box-shadow:none}}
+.ec-head .sub{font-size:13.5px;color:var(--muted)}
+.modal-x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+.ec-body,.ec-status{padding:6px 20px 20px}
+.ec-status{display:none}
+.emergency-card.connected .ec-body{display:none}
+.emergency-card.connected .ec-status{display:block}
+.emergency-card.connected{border-top-color:var(--ok)}
+.ec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--bg);padding:12px;border-radius:4px}
+.ec-grid .lbl,.fm-cell span{display:block;font-size:12.5px;color:var(--muted)}
+.ec-grid b,.fm-cell b{font-size:14.5px;color:var(--text)}
+.ec-signals{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.ec-signals span{font-size:12.5px;background:#fde6e6;color:var(--bad);border-radius:4px;padding:3px 10px}
+.ec-count{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ring{position:relative;width:66px;height:66px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:var(--bg2);stroke-width:5}
+.ring .prog{fill:none;stroke:var(--bad);stroke-width:5;stroke-linecap:round}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--navy)}
+.ec-count p{font-size:15px}
+.ec-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ec-status p,.em-status-box{margin-bottom:6px}
+.em-status-box{display:flex;gap:12px;align-items:flex-start;color:var(--ok)}
+.em-status-box svg{width:22px;height:22px;flex:none;margin-top:2px}
+.em-status-box b{display:block}
+.em-status-box span{color:var(--muted);font-size:14px}
+.ec-log{margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:4px;font-size:13px;color:var(--muted)}
+.ec-log span{font-variant-numeric:tabular-nums;color:var(--navy);font-weight:600}
+.fm-body{padding:6px 20px 20px}
+.fm-loading{padding:34px 0;text-align:center;color:var(--muted)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--sky);border-top-color:var(--navy);border-radius:50%;vertical-align:-3px;margin-right:6px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fm-sec{margin-top:16px}
+.fm-sec h4{font-size:14px;margin-bottom:8px;color:var(--navy)}
+.fm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fm-vitals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fm-vitals div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.fm-vitals span{display:block;font-size:12px;color:var(--muted)}
+.fm-vitals b{font-size:18px;color:var(--navy)}
+.fm-risk-top{display:flex;justify-content:space-between;font-size:14px}
+.risk-bar{height:8px;border-radius:4px;background:var(--bg2);margin:8px 0;overflow:hidden}
+.risk-bar i{display:block;height:100%;background:var(--navy);transition:width .6s}
+.fm-risk ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.list-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.fm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* toasts */
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:350px}
+.toast{display:flex;gap:10px;background:var(--ocean2);color:var(--sky);border-radius:4px;padding:11px 14px;font-size:13.5px;box-shadow:none;animation:slide .35s ease both;transition:opacity .3s,transform .3s}
+.toast svg{width:18px;height:18px;flex:none;margin-top:2px;color:#fff}
+.toast b{display:block;color:#fff}
+.toast.warn svg{color:#fcd34d}.toast.danger{background:#8f1d1d;color:#fbd0d0}.toast.ok svg{color:#86efac}
+.toast.out{opacity:0;transform:translateX(20px)}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+
+footer{margin-top:0;background:var(--navy);color:var(--sky)}
+.foot-inner{max-width:1200px;margin:0 auto;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+.foot-inner .brand{font-size:17px}
+.foot-inner a{text-decoration:none}
+
+@media (max-width:1060px){
+  .hero{grid-template-columns:1fr;gap:40px}
+  .console-grid{grid-template-columns:1fr}
+  .roster{border-right:0;border-bottom:1px solid var(--line)}
+  .pane-side{border-left:0;border-top:1px solid var(--line)}
+  .features,.safety-grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}.step::after{display:none}
+  .stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}
+}
+@media (max-width:640px){
+  .nav-links{display:none}
+  .features,.safety-grid,.steps{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .vitals-grid,.fm-vitals{grid-template-columns:repeat(2,1fr)}
+  .fm-grid,.ec-grid{grid-template-columns:1fr}
+  .hero{padding-top:48px}.fb1{left:0}.fb2{right:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Zagazig location map */
+.map-heading{align-items:flex-start}.map-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:var(--ocean);display:block;margin-bottom:6px}.map-heading h3{font-size:20px;margin-bottom:5px}.map-demo{font-size:10px;font-weight:800;color:#854d0e;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:5px 8px;letter-spacing:.6px}
+.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:9px 0 12px}.map-toolbar>div{display:flex;gap:5px}.map-toolbar button{border:1px solid var(--line);background:#fff;color:var(--ocean2);border-radius:4px;min-width:32px;min-height:32px;cursor:pointer;font-weight:700}.map-toolbar button:hover{background:#e5f1f5}.map-toolbar button:disabled{opacity:.4;cursor:default}
+.mapwrap{background:#f4f8fb;border-color:#b4cbd8}.bldg{stroke:#98b5c7;stroke-width:1.5;filter:none}.bldg-label{font-size:12px;letter-spacing:0;font-weight:750}.bldg-sub{font-size:9px;fill:#476174}.road{stroke:#aac2cf;stroke-width:8}.marker .tag{font-size:11px;stroke-width:4}.bed-tag{font-size:9px;fill:#334e68;paint-order:stroke;stroke:#fff;stroke-width:3}.marker .selring{stroke-width:2.5}.marker:focus .selring{opacity:1;stroke:#2563eb}.marker.selected .dot{stroke:#172f6c;stroke-width:2}.map-legend{position:static;border-top:1px solid #c5dde5;border-radius:0;justify-content:center;flex-wrap:wrap;padding:10px;background:#fff;color:#334e68;font-size:12px;gap:18px}.map-foot{padding:12px;background:#f0f6fa;border-radius:4px;font-size:12px;gap:5px;margin-top:12px}.map-tracking{width:100%;display:flex;flex-wrap:wrap;gap:4px 7px;align-items:baseline}.map-tracking b{color:var(--ocean2);font-size:14px}.map-tracking>span{display:block;width:100%;margin-bottom:4px}.map-disclaimer{font-size:11px;line-height:1.6;color:#607589;margin-top:9px}
+@media(max-width:480px){.map-heading h3{font-size:17px}.map-toolbar{flex-wrap:wrap}#map{min-height:0}.mapwrap{overflow:auto}#map{min-width:530px}.map-legend{min-width:530px}.map-heading .muted-sm{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.marker,.pulse,.geofence,.route-line{animation:none!important;transition:none!important}}
+
+/* Compact, traditional live-simulation console */
+#demo{padding-top:32px;padding-bottom:0}#demo>.sec-lead{margin-top:8px;font-size:14px}#demo .console{margin-top:14px;border-radius:2px;box-shadow:none;border-color:#9caeb9;font-family:Arial,"Segoe UI",sans-serif;font-size:12px;line-height:1.35}
+#console .console-top{padding:7px 10px;background:#28465e;gap:6px}#console .console-live{font-size:13px}#console .console-tools{gap:5px}#console .btn{border-radius:2px;box-shadow:none;min-height:28px;padding:5px 8px;font-size:12px;transform:none}
+#console .console-grid{grid-template-columns:230px minmax(0,1fr) 250px;align-items:stretch}#console .roster{padding:8px;gap:7px;background:#f4f5f6}#console .roster-head{font-size:12px}#console .count{border-radius:2px;line-height:17px;padding:0 5px;background:#536b7d}#console .roster input{padding:5px 7px;border-radius:2px;font-size:12px;height:29px}
+#console .roster-list{gap:0;max-height:540px;border-top:1px solid #bbc6ce}#console .patient{padding:7px 5px;gap:6px;border:0;border-bottom:1px solid #c5cfd6;border-left:3px solid var(--ok);border-radius:0;background:#fff;box-shadow:none;transition:none;min-height:55px}#console .patient:nth-child(even){background:#f6f7f8}#console .patient.s-watch{border-left-color:#d97706}#console .patient.s-critical{border-left-color:#dc2626;animation:none;background:#fff0f0}#console .patient:hover{transform:none;background:#e9edf1}#console .patient.sel{background:#dce8f0;box-shadow:none}#console .patient .avatar{display:none}#console .patient-name{font-size:12px}#console .patient-sub{font-size:10.5px;line-height:1.3}#console .patient-hr{font-size:15px}#console .spark{height:11px;margin-top:1px}
+#console .pane-main{padding:8px;gap:8px}#console .pane-side{padding:8px;gap:10px;background:#f4f5f6}#console .kpis{gap:0;border:1px solid #b9c5ce}#console .kpi{padding:5px 7px;border:0;border-right:1px solid #b9c5ce;border-radius:0;background:#f5f7f8}#console .kpi:last-child{border-right:0}#console .kpi-label{font-size:10.5px}#console .kpi-value{font-size:20px;font-weight:700}#console .kpi-value span{font-size:12px}
+#console .card{padding:8px;border-radius:0;border-color:#b9c5ce}#console .card-head{margin-bottom:7px;gap:6px}#console .card-head h3{font-size:13px}#console .muted-sm{font-size:11px}#console .avatar{width:28px;height:28px;border-radius:2px;font-size:11px}#console .vitals-who{gap:6px}#console .vitals-actions{gap:4px}#console .chip{border-radius:2px;font-size:10px;padding:2px 5px}
+#console .ecg-strip{height:55px;border-radius:0;margin-bottom:7px}#console .ecg-label{font-size:10px;top:4px;left:7px}#console .vitals-grid{gap:0;border:1px solid #b9c5ce}#console .vtile{padding:5px;border:0;border-right:1px solid #b9c5ce;border-radius:0;gap:0 3px}#console .vtile:last-child{border-right:0}#console .vtile>span:first-child{font-size:10px}#console .vtile b{font-size:19px}#console .vtile i,#console .trend{font-size:10px}#console .ai-note{margin-top:7px;padding:6px 7px;gap:6px;font-size:11px;border-radius:0}#console .ai-note svg{width:16px;height:16px}
+#console .map-eyebrow{font-size:9px;letter-spacing:1px;margin-bottom:3px}#console .map-heading h3{font-size:14px;margin-bottom:2px}#console .map-demo{font-size:9px;padding:3px 5px;border-radius:2px}#console .map-toolbar{padding:3px 0 6px;font-size:10px}#console .map-toolbar button{min-width:26px;min-height:25px;border-radius:2px;font-size:11px}#console .mapwrap{border-radius:0}#console #map{min-height:0}#console .bldg{filter:none}#console .map-legend{padding:5px;font-size:10px;gap:12px}#console .lg-dot{width:7px;height:7px;margin-right:3px}#console .map-foot{padding:6px 7px;margin-top:6px;gap:3px;font-size:10.5px;border-radius:0;background:#f0f3f5}#console .map-tracking b{font-size:12px}#console .map-tracking>span{margin-bottom:1px}#console .map-disclaimer{font-size:9.5px;line-height:1.35;margin-top:5px}
+#console .feed{gap:0;max-height:240px}#console .feed-item{padding:6px 0;border-bottom:1px solid #d3dbe0;gap:5px;font-size:11px;animation:none}#console .fi-icon{width:18px;height:18px;border-radius:2px}#console .fi-icon svg{width:11px;height:11px}#console .fi-time{font-size:10px}#console .alerts{gap:5px}#console .alert-card{padding:6px 7px;border-radius:0;font-size:11px;animation:none}#console .alert-card h5{font-size:12px}#console .alert-top,#console .conf-row{font-size:10px}#console .alert-actions{gap:4px;margin-top:5px}#console .empty{font-size:11px;padding:3px 0}
+@media(min-width:761px) and (max-width:1060px){#console .console-grid{grid-template-columns:210px minmax(0,1fr)}#console .roster{border-right:1px solid var(--line);border-bottom:0}#console .pane-side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:760px){#console .console-grid{grid-template-columns:1fr}#console .roster{border-right:0;border-bottom:1px solid var(--line)}#console .roster-list{max-height:190px}#console .patient{min-height:43px}#console .pane-side{border-left:0;border-top:1px solid var(--line)}#console .vitals-grid{grid-template-columns:repeat(5,minmax(0,1fr))}#console .vtile b{font-size:16px}#console .map-toolbar{flex-wrap:wrap}}
+
+
+/* ===== STYLE: ESPband panel ===== */
+.band-panel{margin:14px 0 0;padding:14px;background:#fff;border:1px solid #9aa7b0;color:var(--text);font:14px/1.45 Arial,"Segoe UI",sans-serif}
+.band-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #d5dde2;padding-bottom:8px}
+.band-head h3{font-size:17px;margin:0}.band-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.band-badge{padding:3px 9px;border:1px solid #9aa7b0;font-size:12px;font-weight:700;white-space:nowrap}
+.band-badge.online{color:#166534;border-color:#166534}.band-badge.stale{color:#92400e;border-color:#92400e}.band-badge.offline{color:#991b1b;border-color:#991b1b}
+.band-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.band-reading{padding:8px 10px;border:1px solid #c9d3da}
+.band-reading span{display:block;color:#5d6b77;font-size:12px}.band-reading b{font-size:22px;font-variant-numeric:tabular-nums}.band-reading small{color:#5d6b77;margin-left:3px}
+.band-foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:#4b5963;font-size:12px}
+.band-key{margin-top:10px;border-top:1px solid #d5dde2;padding-top:8px}.band-key summary{cursor:pointer;font-weight:700;font-size:13px}
+.band-key p{font-size:12px;color:var(--muted);margin:6px 0}
+.band-key input{width:100%;max-width:420px;padding:6px 8px;border:1px solid #9aa7b0;font:13px Consolas,monospace}
+.band-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.band-actions button{padding:5px 10px;border:1px solid #1f4f8f;background:#fff;color:#1f4f8f;font:13px Arial,sans-serif;cursor:pointer}
+.band-actions button.main{background:#1f4f8f;color:#fff}
+.band-code{margin:8px 0 0;padding:7px 9px;background:#eef1f3;font:12px Consolas,monospace;overflow-x:auto}
+.band-msg{min-height:16px;margin-top:6px;font-size:12px;color:#166534}.band-msg.error{color:#b91c1c}
+@media(max-width:760px){.band-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.band-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.band-head{flex-direction:column;align-items:flex-start}}
+
+
+/* ===== STYLE: clean-up (flat look: no glow, no blobs, small corners) ===== */
+.hero-bg::before,.hero-bg::after{display:none}
+.hero-copy>*{animation:none!important}
+</style>
+<!-- ================= CONFIG START (edit only this block) ================= -->
+<script>
+const CONFIG = {
+
+  // ---- 1. BACKEND API (where the ESPband data comes from) ----
+  api: {
+    baseUrl: '',               // '' = same server as this page. Or e.g. 'http://192.168.1.20:3000'
+    dataPath: '/api/data',     // endpoint that returns the latest ESPband reading
+    configPath: '/api/config', // endpoint used by the API-key box
+    apiKey: '',                // optional: sent as the x-api-key header on every request
+    pollSeconds: 3             // how often the page asks the backend for new data
+  },
+
+  // ---- 2. NAMES SHOWN ON THE PAGE ----
+  band: {
+    name: 'Band99',           // title of the ESPband panel
+    patientName: 'AboElmajd'            // '' = use the name the device sends; or type a fixed name
+  },
+
+  // ---- 3. MAP ----
+  // Default = Leaflet with free map layers. No account, no key, no billing.
+  map: {
+    provider: 'leaflet',       // 'leaflet' = works with ANY tile map (default). 'google' = optional, needs a key below
+    googleMapsKey: '',         // only used when provider is 'google'
+    center: { lat: 30.5877, lng: 31.5020 },   // default map centre (Zagazig)
+    zoom: 13,                                 // default zoom level
+    ambulanceBase: { lat: 30.5765, lng: 31.5190 }, // where the ambulance starts
+    spanDegrees: { lat: 0.03, lng: 0.05 },    // how far the simulated patients spread around the centre
+
+    // Map styles shown in the layer switcher (top-right of the map). The FIRST one is the default.
+    // To add any other tile map, add a line: { name:'My map', url:'https://.../{z}/{x}/{y}.png', attribution:'credit text' }
+    layers: [
+      { name: 'Street (OpenStreetMap)', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; OpenStreetMap contributors' },
+      { name: 'Light (Carto)',          url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap contributors &copy; CARTO' },
+      { name: 'Satellite (Esri)',       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri' },
+      { name: 'Terrain (OpenTopoMap)',  url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attribution: '&copy; OpenStreetMap contributors, SRTM | OpenTopoMap' }
+    ]
+  }
+};
+</script>
+<!-- ================= CONFIG END ================= -->
+
+<!-- MAP LIBRARY LOADER: loads Google Maps if a key is set, otherwise Leaflet/OpenStreetMap -->
+<script>
+(function () {
+  var m = CONFIG.map;
+  window.MAP_PROVIDER = (m.provider === 'google' && m.googleMapsKey) ? 'google' : 'leaflet';
+  if (window.MAP_PROVIDER === 'google') {
+    document.write('<script src="https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(m.googleMapsKey) + '"><\/script>');
+  } else {
+    document.write('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">');
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"><\/script>');
+  }
+})();
+</script>
+
+<style>
+/* ===== REDESIGN LAYER (visual only, overrides the styles above) ===== */
+:root{--bg:#f7f8fa;--bg2:#f7f8fa;--surface:#fff;--line:#e4e8ee;--text:#0f172a;--muted:#55657a;--ink:#0f172a;--deep:#111a2e;--accent:#1f7fb6;--soft:#e8f3fa;--navy:#0f172a;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{background:var(--bg)}
+.x-progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:var(--accent);z-index:100}
+.nav{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{padding:14px 24px}
+.brand{color:var(--ink);font-size:21px}.brand-mark{width:34px;height:34px;color:var(--ink)}
+.nav-links{margin:0 auto;gap:44px}
+.nav-links a{color:#334155;position:relative;padding:8px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .3s}
+.nav-links a:hover,.nav-links a.on{color:var(--ink);font-weight:600}.nav-links a.on::after{transform:scaleX(1)}
+.nav-pill{background:var(--ink);color:#fff;text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;transition:transform .2s}.nav-pill:hover{transform:translateY(-1px)}
+.hero-bg{background:transparent}.hero-bg::before,.hero-bg::after{display:none}
+.hero{padding:44px 24px 46px;gap:12px;align-items:stretch}
+.x-frame{padding:0 0 8px;align-self:center}
+.x-badge{display:inline-flex;align-items:center;gap:8px;background:#e9f8ee;color:#166534;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;margin-bottom:26px}
+.x-badge i{width:7px;height:7px;border-radius:50%;background:#16a34a;animation:xpulse 1.8s infinite}
+@keyframes xpulse{50%{box-shadow:0 0 0 5px rgba(22,163,74,.15)}}
+.hero h1{color:var(--ink);font-size:clamp(36px,4.6vw,50px);letter-spacing:-.035em;line-height:1.07}
+.hero .lede{color:var(--muted);max-width:440px;margin-top:22px;font-size:16px}
+.btn-primary{background:var(--ink);color:#fff;border-radius:8px}
+.x-preview{background:#ebf3fb;border:1px solid #dbe7f1;border-radius:22px;padding:30px 34px 44px}
+.x-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+.x-preview .x-label{padding-bottom:12px;border-bottom:1px solid #d3e1ec;margin-bottom:20px}
+.monitor-card{background:var(--deep);border-radius:10px;box-shadow:0 18px 40px -18px rgba(15,23,42,.55);transition:transform .2s ease-out;will-change:transform}
+.float-badge{display:none}
+.stats-band{background:transparent;padding:0 24px}
+.stats{max-width:1152px;margin:0 auto;background:var(--deep);color:#fff;border-radius:14px;padding:26px 28px}
+.stat b{color:#fff;font-size:30px;font-variant-numeric:tabular-nums}.stat span{color:#cbd5e1}
+.sec{padding-top:72px}
+.sec h2,.x-console-head h2{color:var(--ink);font-size:clamp(26px,3vw,34px);letter-spacing:-.03em}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature,.safety-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:none;transition:transform .25s,box-shadow .25s}
+.feature:hover,.safety-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px -16px rgba(15,23,42,.35)}
+.f-icon{background:var(--ink);color:#fff;border-radius:8px}
+.steps{position:relative}
+.step{background:#fff;border:1px solid var(--line);border-left:4px solid var(--soft);border-radius:12px;position:relative;z-index:1}
+.step-num{background:var(--deep);color:#fff;border-radius:50%}
+.step-top svg{color:var(--accent)}
+.x-rail{position:absolute;left:0;right:0;top:-14px;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.x-rail i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--rail,0))}
+.step.lit{border-left-color:var(--accent)}
+/* patient portal */
+.band-sky{background:transparent}
+.band-panel.x-portal{background:transparent;border:0;padding:0;box-shadow:none}
+.x-portal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.x-portal h2{font-size:clamp(28px,3.4vw,36px);letter-spacing:-.03em;color:var(--ink)}
+.x-sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.x-portal .band-badge{background:var(--soft);color:#0f4c75;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;border:0}
+.x-care{position:relative;overflow:hidden;margin-top:22px;background:var(--deep);color:#fff;border-radius:14px;padding:26px 22px;display:flex;align-items:center;gap:40px}
+.x-care>div{position:relative;z-index:1}.x-care .x-label{color:#7cc4e4}
+.x-care h3{font-size:22px;color:#fff}.x-care p{color:#cbd5e1;font-size:13px;margin-top:6px}
+.x-emg{position:relative;z-index:1;background:#d02f2f;color:#fff;border:0;border-radius:6px;padding:10px 14px;font-weight:600;cursor:pointer;transition:background .2s}
+.x-emg:hover{background:#b91c1c}
+.x-care-ecg{position:absolute;right:0;top:0;height:100%;width:45%;color:#7cc4e4}
+.band-grid.x-vitals{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.x-vitals .band-reading{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:12px}
+.x-vitals .band-reading span:not(.x-ico){font-size:13px;color:#334155}
+.x-vitals .band-reading b{grid-column:1;font-size:26px;color:var(--ink)}.x-vitals .band-reading small{color:var(--muted)}
+.x-ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--soft);color:var(--accent)}.x-ico svg{width:16px;height:16px}
+.x-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-top:16px}
+.x-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.x-card h3{font-size:18px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.x-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.x-soft{display:inline-flex;background:var(--soft);color:#0f4c75;text-decoration:none;font-weight:600;font-size:13px;padding:9px 12px;border-radius:6px;transition:background .2s}.x-soft:hover{background:#d4e9f5}
+.x-chip{background:var(--soft);color:#0f4c75;font-size:11px;font-weight:600;border-radius:999px;padding:3px 10px}.x-chip.ok{background:#e9f8ee;color:#166534}
+.x-chart{width:100%;height:auto}.x-axis text{font-size:10px;fill:#64748b}.x-axis path{stroke:#eef1f5}
+.x-area{fill:#d7ebf7;opacity:.7}.x-line{fill:none;stroke:var(--accent);stroke-width:2.2}.x-dot{fill:var(--accent)}
+.x-person{display:flex;gap:14px;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.x-init{display:grid;place-items:center;width:50px;height:50px;background:var(--soft);border-radius:6px;font-weight:700;font-size:20px;line-height:1}.x-init small{font-size:9px}
+.x-person b{display:block}.x-person span{color:var(--muted);font-size:13px}
+.x-loc{display:flex;justify-content:space-between;gap:16px;align-items:center}.x-loc .x-soft{margin-top:14px}
+.x-globe{flex:none;width:180px;height:90px;border-radius:6px;background:radial-gradient(circle at 60% 55%,#6b8f5e 0 10%,transparent 11%),radial-gradient(circle at 30% 40%,#7a8f5a 0 14%,transparent 15%),radial-gradient(circle at 78% 35%,#8a9a62 0 12%,transparent 13%),linear-gradient(#1d4a6e,#163a58);position:relative}
+.x-globe span{position:absolute;left:60%;top:52%;width:10px;height:10px;border-radius:50%;background:#1f7fb6;box-shadow:0 0 0 0 rgba(31,127,182,.6);animation:xping 2s infinite}
+@keyframes xping{to{box-shadow:0 0 0 14px rgba(31,127,182,0)}}
+.x-device{grid-column:2;grid-row:2 / span 1}
+.x-dev{font-size:12px;font-weight:600;color:var(--muted)}
+.x-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.x-device .band-key{margin-top:6px}
+.x-console-head{margin:56px 0 18px}
+.console{border-radius:14px}
+.x-made{max-width:1152px;margin:64px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 26px 12px;text-align:center}
+.x-techs{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.x-tech .x-ico{width:36px;height:36px;color:var(--ink);transition:transform .3s}.x-tech .x-ico svg{width:20px;height:20px}.x-tech:hover .x-ico{transform:rotate(-8deg) scale(1.1)}
+.x-made p{font-size:12px;color:#334155}
+footer{background:var(--deep)}
+/* scroll reveal */
+.x-js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.x-js [data-reveal].in{opacity:1;transform:none}
+.x-draw{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);transition:stroke-dashoffset 1.8s ease}
+.in .x-draw,.x-draw.in{stroke-dashoffset:0}
+@media(max-width:900px){.features{grid-template-columns:1fr 1fr}.x-grid{grid-template-columns:1fr}.x-device{grid-column:auto;grid-row:auto}.band-grid.x-vitals{grid-template-columns:1fr 1fr}.x-care{flex-direction:column;align-items:flex-start;gap:16px}.x-care-ecg{width:100%;opacity:.4}.nav-links{display:none}.nav-pill{margin-left:auto}}
+@media(max-width:560px){.features{grid-template-columns:1fr}.x-loc{flex-direction:column;align-items:flex-start}.x-globe{width:100%}}
+/* compressed portal: patients list + live location console */
+.x-grid{align-items:start}
+.x-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+#console.x-grid{font-family:var(--sans)}
+.x-patients .roster-head{margin-bottom:8px}
+#console .x-patients .count{background:var(--ink);color:#fff;border-radius:999px;padding:1px 9px;font-size:11.5px;line-height:18px}
+#console .x-roster{padding:0;background:none;border:0;gap:8px}
+#console .x-roster input{height:34px;border-radius:6px;font-size:13px;padding:6px 10px}
+#console .x-roster .roster-list{max-height:286px;border-top:1px solid var(--line);transition:max-height .45s ease}
+#console .x-roster .roster-list.x-all{max-height:820px}
+#console .x-roster .patient{min-height:48px}
+.x-viewall{margin-top:12px;border:0;cursor:pointer;font-family:inherit}
+.x-live .x-card-head{align-items:center;flex-wrap:wrap}
+.x-live .console-live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.x-live .console-live #clock{margin-left:2px;color:var(--accent);font-variant-numeric:tabular-nums}
+.x-live .rec-dot{width:7px;height:7px;border-radius:50%;background:#dc2626;animation:xpulse 1.6s infinite}
+.x-live .console-tools{display:flex;gap:6px}
+#console .x-live .btn{border-radius:6px;min-height:30px;padding:6px 10px}
+#console .x-live .kpis{border-radius:8px;overflow:hidden;border-color:var(--line);margin-bottom:12px}
+#console .x-live .kpi{background:#fbfcfd;border-color:var(--line)}
+#console .x-live .x-mapcard{border:0;padding:0;border-radius:0}
+#console .x-live .mapwrap{border-radius:8px}
+#console #map{height:250px}
+#console .x-live .vitals-grid{grid-template-columns:repeat(4,minmax(0,1fr));border-radius:6px;overflow:hidden}
+#console .x-live .card{border-radius:8px}
+.x-tabs{display:flex;gap:4px;background:#f1f4f7;border-radius:8px;padding:4px;margin:14px 0 10px}
+.x-tabs button{flex:1;border:0;background:transparent;border-radius:6px;padding:7px 8px;font:600 12.5px var(--sans);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.x-tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.x-tabs button.x-ping::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#dc2626;margin-left:6px;vertical-align:middle}
+.x-panel{animation:xfade .3s ease}
+#console .x-panel .feed{max-height:230px}
+#console .x-panel .alerts{max-height:260px;overflow:auto}
+@keyframes xfade{from{opacity:0;transform:translateY(4px)}}
+@media(max-width:560px){#console .x-live .kpis{grid-template-columns:1fr 1fr}#console .x-live .vitals-grid{grid-template-columns:1fr 1fr}.x-live .console-tools{width:100%}}
+@media(prefers-reduced-motion:reduce){.x-panel{animation:none}.x-live .rec-dot{animation:none}}
+@media(prefers-reduced-motion:reduce){.x-js [data-reveal]{opacity:1;transform:none;transition:none}.x-draw{stroke-dashoffset:0;transition:none}.x-badge i,.x-globe span{animation:none}}
+
+</style>
+</head>
+<body>
+
+<!-- ===== SECTION 1: TOP NAVIGATION BAR ===== -->
+<div class="x-progress" aria-hidden="true"></div>
+<header class="nav"><div class="nav-inner">
+  <a class="brand" href="#top" aria-label="ES PROTECTOR home"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27S4 19.5 4 11.2A6.2 6.2 0 0116 8.4a6.2 6.2 0 0112 2.8C28 19.5 16 27 16 27z"/><path d="M9 13l9 9M12 10l10 10M17 9l7 7"/></svg>ES PROTECTOR</a>
+  <nav class="nav-links" aria-label="Main"><a href="#features">Platform</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav>
+  <a class="nav-pill" href="#demo">Live Simulation</a>
+</div></header>
+
+<main id="top">
+<!-- ===== SECTION 2: HERO (top banner) ===== -->
+<div class="hero-bg"><section class="hero">
+  <div class="hero-copy x-frame">
+    <span class="x-badge"><i></i>Clinical Intelligence Active</span>
+    <h1>Every patient. Every second. Never missed.</h1>
+    <p class="lede">ES PROTECTOR integrates real-time vitals, high-precision indoor tracking, and zero-latency clinical intelligence into a single unified console.</p>
+    <div class="hero-ctas"><a href="#features" class="btn btn-primary">Explore</a></div>
+  </div>
+      <div class="hero-visual x-preview"><p class="x-label">Monitoring preview</p>
+      <div class="monitor-card">
+        <div class="monitor-head">
+          <div class="monitor-patient">
+            <div class="avatar">LM</div>
+            <div><b>Layla Mahmoud</b><span>67 y · Al Ahrar Hospital · Bed 12</span></div>
+          </div>
+          <span class="chip chip-green"><span class="live-dot"></span> Stable</span>
+        </div>
+        <div class="monitor-ecg">
+          <svg viewBox="0 0 600 112" preserveAspectRatio="none">
+            <g class="ecg-loop">
+              <path id="heroEcgA" fill="none" stroke="#b3d8e0" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>
+              <path id="heroEcgB" transform="translate(600 0)" fill="none" stroke="#b3d8e0" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>
+            </g>
+          </svg>
+          <span class="ecg-bpm"><b id="heroHr">88</b> bpm</span>
+        </div>
+        <div class="monitor-vitals">
+          <div><span>Blood pressure</span><b id="heroBp">128/78</b><i>mmHg</i></div>
+          <div><span>Resp. rate</span><b id="heroRr">16</b><i>/min</i></div>
+        </div>
+        <div class="monitor-ai">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.2 8.2-7.5 9.8C7.7 20.2 4.5 16.6 4.5 12V6L12 3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <p><b>AI:</b> all signals within this patient's baseline — no alert.</p>
+          <span class="conf">97%</span>
+        </div>
+      </div>
+      <div class="float-badge fb1"><span class="fb-dot"></span> Patient file synced · 0.8 s</div>
+      <div class="float-badge fb2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        Live location · Al Ahrar Hospital · ±1.4 m
+      </div>
+    </div>
+</section></div>
+
+<div class="stats-band"><div class="stats">
+  <div class="stat"><b data-to="0.9" data-dec="1" data-suf=" s">0.9 s</b><span>Patient file retrieval</span></div>
+  <div class="stat"><b data-to="1.2" data-dec="1" data-suf="%">1.2%</b><span>False-alarm rate</span></div>
+  <div class="stat"><b data-to="38" data-dec="0" data-suf=" s">38 s</b><span>Median alert to dispatch</span></div>
+  <div class="stat"><b>24/7</b><span>Continuous AI monitoring</span></div>
+</div></div>
+
+<!-- ===== SECTION 3: FEATURES ===== -->
+<section class="sec" id="features">
+  <h2>Everything about the patient, in one place</h2>
+  <div class="features">
+    <article class="feature" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5l-5-5z"/><path d="M14 2.5v5h5"/><path d="M8.5 12.5h7M8.5 16h4.5"/></svg></div><h3>Instant patient files</h3><p>Open the full record — vitals trend, medications, allergies, history and code status — in 0.9 seconds on average.</p></article>
+    <article class="feature" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.3c0 4.6-3 8.2-7 9.7-4-1.5-7-5.1-7-9.7V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Low false-alarm AI</h3><p>An alert needs a sustained trend, two or more agreeing signals and at least 90% confidence. Single-sensor blips are logged as noise.</p></article>
+    <article class="feature" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div><h3>Live patient location</h3><p>Indoor tags and GPS place every patient within ±1.4 m, so responders go straight to the right bed.</p></article>
+    <article class="feature" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M10 3.2v3.8M14 3.2v3.8M10 17v3.8M14 17v3.8M3.2 10H7M3.2 14H7M17 10h3.8M17 14h3.8"/></svg></div><h3>AI care orchestration</h3><p>Personal baselines, risk scores and shift hand-offs show the team what changed and who should act.</p></article>
+    <article class="feature" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.7 3.6c.6 0 1.1.4 1.3 1l.7 2.1c.2.5 0 1.1-.4 1.5l-1 .7a12.3 12.3 0 0 0 5.8 5.8l.7-1c.3-.4.9-.6 1.4-.4l2.1.7c.6.2 1 .7 1 1.3v2c0 .8-.7 1.5-1.5 1.5C10.9 18.7 5.3 13 4.5 5.1c0-.8.7-1.5 1.5-1.5h.7z"/></svg></div><h3>Built-in emergency calling</h3><p>Verified alerts dial ambulance 123 and the rapid-response team with patient ID, vitals and live location. A clinician has 8 seconds to cancel.</p></article>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: LIVE DEMO (ESPband panel, then the live simulation console) ===== -->
+<div class="band-sky"><section class="sec" id="demo">
+  <!-- ===== SECTION 5: ESPband LIVE FEED (read-only) ===== -->
+  <section class="band-panel x-portal" aria-labelledby="bandTitle">
+    <div class="x-portal-head" data-reveal>
+      <div><p class="x-label">Patient portal</p><h2>Patient control center</h2><p class="x-sub">See your health readings, upcoming visits and care team in one place.</p></div>
+      <span class="band-badge" id="bandStatus" role="status">Waiting for first reading</span>
+    </div>
+    <div class="x-care" data-reveal>
+      <div><p class="x-label">Care team</p><h3>Stay in touch with your care team</h3><p>Ask a question or share an update between visits.</p></div>
+      <button class="x-emg" type="button" onclick="document.querySelector('.x-live').scrollIntoView({behavior:'smooth'});document.getElementById('btnSim').click()">Contact Emergency</button>
+      <svg class="x-care-ecg" viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" opacity=".18"><path d="M0 32h400M0 65h400M0 98h400M80 0v130M160 0v130M240 0v130M320 0v130"/><circle cx="280" cy="60" r="30" fill="none"/><circle cx="280" cy="60" r="55" fill="none"/></g><path class="x-draw" d="M0 80h90l10-12 10 12h60l10-20 10 20h50l12-70 14 100 12-30h60l10-12 8 12h40" fill="none" stroke="#7cc4e4" stroke-width="2"/><circle cx="380" cy="80" r="4" fill="#7cc4e4"/></svg>
+    </div>
+    <div class="band-grid x-vitals">
+      <div class="band-reading" data-reveal><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 3.5 12 3-7 2 3h5"/></svg></span><span>Heart rate</span><b id="bandHr">—</b><small>bpm</small></div>
+      <div class="band-reading" data-reveal><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-4 3 8 2-4h7"/></svg></span><span>Blood pressure</span><b id="bandBp">—</b><small>mmHg</small></div>
+      <div class="band-reading" data-reveal><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h8"/></svg></span><span>Respiratory rate</span><b id="bandRr">—</b><small>breaths/min</small></div>
+      <div class="band-reading" data-reveal><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 00-4 0v10.8a4 4 0 104 0z"/></svg></span><span>Temperature</span><b id="bandTemp">—</b><small>°C</small></div>
+    </div>
+    <div class="x-grid" id="console">
+      <div class="x-col">
+      <article class="x-card x-trend" data-reveal>
+        <div class="x-card-head"><div><h3>Heart rate trend</h3><p class="x-sub">Beats per minute, illustrative 7-day trend</p></div><a class="x-soft" href="#console">Health history</a></div>
+        <svg viewBox="0 0 640 210" class="x-chart" aria-label="Heart rate trend chart"><g class="x-axis"><text x="0" y="16">100</text><text x="0" y="66">90</text><text x="0" y="116">80</text><text x="0" y="166">70</text><path d="M34 12h600M34 62h600M34 112h600M34 162h600"/></g><path class="x-area" d="M40 146C80 140 100 110 130 110S200 128 230 128 300 80 340 80 400 140 430 140 500 100 540 100 600 112 630 122V162H40z"/><path class="x-draw x-line" d="M40 146C80 140 100 110 130 110S200 128 230 128 300 80 340 80 400 140 430 140 500 100 540 100 600 112 630 122"/><circle cx="630" cy="122" r="4.5" class="x-dot"/><g class="x-axis"><text x="30" y="200">Mon</text><text x="125" y="200">Tue</text><text x="220" y="200">Wed</text><text x="325" y="200">Thu</text><text x="420" y="200">Fri</text><text x="520" y="200">Sat</text><text x="610" y="200">Sun</text></g></svg>
+      </article>
+      <article class="x-card x-live" data-reveal>
+        <div class="x-card-head"><div><h3><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>Location preview</h3><p class="x-sub"><div class="console-live"><span class="rec-dot"></span>Live simulation <span id="clock">--:--:--</span></div></p></div><div class="console-tools">
+        <button class="btn btn-warn btn-sm" id="btnSim" type="button">Simulate critical event</button>
+        <button class="btn btn-ghost btn-sm" id="btnPause" type="button">Pause</button>
+      </div></div>
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-label">Monitored</span><span class="kpi-value" id="kpiMonitored">11</span></div>
+          <div class="kpi"><span class="kpi-label">Active alerts</span><span class="kpi-value" id="kpiAlerts">0</span></div>
+          <div class="kpi"><span class="kpi-label">False-alarm rate</span><span class="kpi-value" id="kpiFalse">1.2<span>%</span></span></div>
+          <div class="kpi"><span class="kpi-label">Alert to dispatch</span><span class="kpi-value" id="kpiResp">—</span></div>
+        </div>
+        <div class="card x-mapcard"><div class="map-toolbar"><span>City care network <b>· 10 patients</b></span><div><button type="button" id="mapZoomOut" aria-label="Zoom out">−</button><button type="button" id="mapReset">Reset view</button><button type="button" id="mapZoomIn" aria-label="Zoom in">+</button></div></div>
+          <div class="mapwrap"><div id="map" role="region" aria-label="Map of patient locations"></div>
+            <div class="map-legend"><span><i class="lg-dot" style="background:#15803d"></i>Stable</span><span><i class="lg-dot" style="background:#d97706"></i>Watching</span><span><i class="lg-dot" style="background:#dc2626"></i>Critical</span></div>
+          </div>
+          <p class="map-disclaimer">Real map. The simulated patients are placed around the map centre for demonstration only; only the ESPband patient uses a real GPS position (when the device sends one).</p></div>
+        <div class="x-tabs" role="tablist" aria-label="Live details">
+          <button type="button" role="tab" aria-selected="true" aria-controls="xpVitals" data-tab="xpVitals">Vitals</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="xpFeed" data-tab="xpFeed">AI decisions</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="xpAlerts" data-tab="xpAlerts">Alerts</button>
+        </div>
+        <div class="x-panel" id="xpVitals" role="tabpanel"><div class="card">
+          <div class="card-head">
+            <div class="vitals-who"><div class="avatar" id="vAvatar">LM</div><div><h3 id="vName">—</h3><span class="muted-sm" id="vMeta">—</span></div></div>
+            <div class="vitals-actions"><span class="chip chip-green" id="vStatus">Stable</span><button class="btn btn-ghost btn-sm" id="btnFile" type="button">Open patient file</button></div>
+          </div>
+            <div class="ecg-strip">
+              <svg viewBox="0 0 600 88" preserveAspectRatio="none" aria-hidden="true">
+                <polyline id="ecgLine" fill="none" stroke="#b3d8e0" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" points=""/>
+              </svg>
+              <span class="ecg-label">ECG II · <b id="ecgHr">—</b> bpm</span>
+            </div>
+          <div class="vitals-grid">
+            <div class="vtile" id="tileHr"><span>Heart rate</span><b id="vHr">—</b><i>bpm</i><span class="trend" id="trHr"></span></div>
+            <div class="vtile" id="tileBp"><span>Blood pressure</span><b id="vBp">—</b><i>mmHg</i></div>
+            <div class="vtile" id="tileRr"><span>Resp. rate</span><b id="vRr">—</b><i>/min</i><span class="trend" id="trRr"></span></div>
+            <div class="vtile" id="tileTemp"><span>Temp.</span><b id="vTemp">—</b><i>°C</i></div>
+          </div>
+          <div class="ai-note" id="aiNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.2 8.2-7.5 9.8C7.7 20.2 4.5 16.6 4.5 12V6L12 3z"/><path d="M9 12l2 2 4-4"/></svg><p id="aiNoteText">AI assessment loading…</p></div>
+        </div></div>
+        <div class="x-panel" id="xpFeed" role="tabpanel" hidden><div><div class="card-head"><h3>AI decisions</h3><span class="chip chip-teal"><span class="live-dot"></span>online</span></div><div class="feed" id="feed"></div></div></div>
+        <div class="x-panel" id="xpAlerts" role="tabpanel" hidden><div><div class="card-head"><h3>Verified alerts</h3><span class="chip" id="alertBadge">0</span></div><div class="alerts" id="alertList"></div></div></div>
+      </article>
+      </div>
+      <div class="x-col">
+      <article class="x-card x-patients" data-reveal>
+        <div class="x-card-head roster-head"><h3>Patients List</h3><span class="count" id="rosterCount">11</span></div>
+        <div class="roster x-roster"><input id="search" type="search" placeholder="Search patients" autocomplete="off" aria-label="Search patients">
+        <div class="roster-list" id="rosterList"></div></div>
+        <button type="button" class="x-soft x-viewall" aria-expanded="false">View All</button>
+      </article>
+      <article class="x-card x-device" data-reveal>
+        <div class="x-card-head"><h3>Live Device <span class="x-dev" id="bandTitle">ESPband</span></h3><span class="x-chip ok">Online</span></div>
+        <div class="x-meta"><span>Signal <b id="bandSignal">—</b>/31</span><span id="bandDevice">Device: —</span><span id="bandLocation">Location: not sent</span><span id="bandUpdated">Last update: —</span><span id="bandSource">Source: —</span></div>
+        <details class="band-key" open>
+      <summary>ESPband API key <span class="band-badge" id="keyState">checking…</span></summary>
+      <p>The ESPband must send this key in the <code>x-api-key</code> header. Save it here, then paste the line below into the ESP32 sketch and upload again.</p>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" maxlength="128" placeholder="8–128 characters: letters, numbers, _ - . ~ + =">
+      <div class="band-actions">
+        <button class="main" type="button" id="keySave">Save key</button>
+        <button type="button" id="keyGen">Generate random key</button>
+        <button type="button" id="keyShow">Show</button>
+        <button type="button" id="keyCopy">Copy sketch line</button>
+        <button type="button" id="keyOff">Disable key</button>
+      </div>
+      <pre class="band-code" id="keyLine">const char* API_KEY = "";</pre>
+      <div class="band-msg" id="keyMsg" aria-live="polite"></div>
+    </details>
+      </article>
+      </div>
+    </div>
+  </section>
+  </section></div>
+
+<!-- ===== SECTION 6: HOW IT WORKS ===== -->
+<section class="sec" id="how">
+  <h2>Four gates between a signal and a siren</h2>
+  <div class="steps"><span class="x-rail" aria-hidden="true"><i></i></span>
+    <div class="step" data-reveal><div class="step-top"><span class="step-num">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 3.5 12 3-7 2 3h5"/></svg></div><h3>Sense</h3><p>Bedside monitors, wearables and location tags stream vitals and position every 1.2 seconds.</p></div>
+    <div class="step" data-reveal><div class="step-top"><span class="step-num">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><h3>Understand</h3><p>The AI learns each patient’s own baseline from admission, so readings are judged against that patient, not a textbook average.</p></div>
+    <div class="step" data-reveal><div class="step-top"><span class="step-num">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.3c0 4.6-3 8.2-7 9.7-4-1.5-7-5.1-7-9.7V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Verify</h3><p>An alert fires only when the trend holds across three readings, two or more signals agree and confidence reaches 90%.</p></div>
+    <div class="step" data-reveal><div class="step-top"><span class="step-num">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.7 3.6c.6 0 1.1.4 1.3 1l.7 2.1c.2.5 0 1.1-.4 1.5l-1 .7a12.3 12.3 0 0 0 5.8 5.8l.7-1c.3-.4.9-.6 1.4-.4l2.1.7c.6.2 1 .7 1 1.3v2c0 .8-.7 1.5-1.5 1.5C10.9 18.7 5.3 13 4.5 5.1c0-.8.7-1.5 1.5-1.5h.7z"/></svg></div><h3>Act</h3><p>ES PROTECTOR dials ambulance 123 and the rapid-response team, shares patient ID and location, and sends the file to the responder.</p></div>
+  </div>
+</section>
+
+<!-- ===== SECTION 7: SAFETY ===== -->
+<section class="sec" id="safety">
+  <h2>Built to earn the alarm</h2>
+  <div class="safety-grid">
+    <div class="safety-card" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.3c0 4.6-3 8.2-7 9.7-4-1.5-7-5.1-7-9.7V6l7-3z"/><path d="M12 8v4M12 15.5v.5"/></svg></div><h3>Explainable alerts</h3><p>Each alert shows the signals, baseline deviations and confidence behind it.</p></div>
+    <div class="safety-card" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div><h3>Every decision logged</h3><p>Suppressed noise, cancelled calls and dispatches are kept with timestamps for clinical audit.</p></div>
+    <div class="safety-card" data-reveal><div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.8a4 4 0 018 0v2.7"/><circle cx="12" cy="15.5" r="1.3"/></svg></div><h3>Private by design</h3><p>Encryption in transit and at rest, role-based access and a patient-file access log. HIPAA- and GDPR-ready architecture.</p></div>
+  </div>
+  <p class="disclaimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17v.5"/></svg><span><b>Concept demo.</b> ES PROTECTOR is not a certified medical device. All patients, vitals, locations and figures on this page are synthetic. Do not use for clinical decisions.</span></p>
+</section>
+</main>
+
+<!-- ===== SECTION 8: FOOTER ===== -->
+<div class="x-made" data-reveal><div class="x-techs"><span class="x-tech"><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span></span><span class="x-tech"><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 10h3l2 4h3M12 4v4M12 16v4"/></svg></span></span><span class="x-tech"><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span></span><span class="x-tech"><span class="x-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span></span></div><p>Made By ZEZOES</p></div>
+<footer style="margin-top:56px"><div class="foot-inner">
+  <a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27S4 19.5 4 11.2A6.2 6.2 0 0116 8.4a6.2 6.2 0 0112 2.8C28 19.5 16 27 16 27z"/><path d="M9 13l9 9M12 10l10 10M17 9l7 7"/></svg>ES PROTECTOR</a>
+  <span>© 2026 ES PROTECTOR · Concept demonstration with synthetic data</span>
+  <span>Ambulance 123 · Police 122 · Fire 180</span>
+</div></footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="emergency-card" id="emCard" role="dialog" aria-modal="true" aria-labelledby="emTitle">
+    <div class="ec-head">
+      <div class="ec-phone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.7 3.6c.6 0 1.1.4 1.3 1l.7 2.1c.2.5 0 1.1-.4 1.5l-1 .7a12.3 12.3 0 0 0 5.8 5.8l.7-1c.3-.4.9-.6 1.4-.4l2.1.7c.6.2 1 .7 1 1.3v2c0 .8-.7 1.5-1.5 1.5C10.9 18.7 5.3 13 4.5 5.1c0-.8.7-1.5 1.5-1.5h.7z"/></svg>
+      </div>
+      <div>
+        <h3 id="emTitle">Calling emergency services…</h3>
+        <span class="sub" id="emSub">Verified deterioration · automated dispatch</span>
+      </div>
+      <button class="modal-x" id="emClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="ec-body">
+      <div class="ec-grid">
+        <div><span class="lbl">Patient</span><b id="emPatient">—</b></div>
+        <div><span class="lbl">Live location</span><b id="emLoc">—</b></div>
+        <div><span class="lbl">Vitals snapshot</span><b id="emVitals">—</b></div>
+        <div><span class="lbl">AI confidence</span><b id="emConf">—</b></div>
+      </div>
+      <div class="ec-signals" id="emSignals"></div>
+      <div class="ec-count">
+        <div class="ring">
+          <svg viewBox="0 0 66 66" aria-hidden="true">
+            <circle class="track" cx="33" cy="33" r="28"/>
+            <circle class="prog" id="emRing" cx="33" cy="33" r="28" stroke-dasharray="175.9" stroke-dashoffset="0"/>
+          </svg>
+          <b id="emCountdown">10</b>
+        </div>
+        <p id="emHint">Auto-dialling ambulance <b>123</b> in <b>10 s</b>. A clinician can cancel if the alert is not clinically real.</p>
+      </div>
+      <div class="ec-actions" id="emActions">
+        <button class="btn btn-danger" id="emCall" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.7 3.6c.6 0 1.1.4 1.3 1l.7 2.1c.2.5 0 1.1-.4 1.5l-1 .7a12.3 12.3 0 0 0 5.8 5.8l.7-1c.3-.4.9-.6 1.4-.4l2.1.7c.6.2 1 .7 1 1.3v2c0 .8-.7 1.5-1.5 1.5C10.9 18.7 5.3 13 4.5 5.1c0-.8.7-1.5 1.5-1.5h.7z"/></svg>
+          Connect call now
+        </button>
+        <button class="btn btn-ghost" id="emCancel" type="button">Cancel — false alarm</button>
+      </div>
+    </div>
+    <div class="ec-status">
+      <div class="em-status-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        <div>
+          <b>Call connected · ambulance 123 dispatched</b>
+          <span id="emStatus">Patient file, vitals snapshot and coordinates transmitted to the responding team.</span>
+        </div>
+      </div>
+      <div class="ec-log" id="emLog"></div>
+      <div class="ec-actions" style="margin-top:14px">
+        <button class="btn btn-primary" id="emDone" type="button">Close &amp; acknowledge</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="fileModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-file></div>
+  <div class="file-card" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+    <div class="file-head">
+      <div class="avatar" id="fmAvatar">LM</div>
+      <div style="flex:1;min-width:0">
+        <h3 id="fmTitle">—</h3>
+        <span class="muted-sm" id="fmSub">—</span>
+      </div>
+      <span class="chip" id="fmStatus">Stable</span>
+      <button class="modal-x" id="fmClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="fm-body" id="fmBody"></div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ JS SECTION: HELPERS ============ */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pad2 = n => String(n).padStart(2, '0');
+  const timeStr = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ============ JS SECTION: ICON SET ============ */
+  const ICON = {
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8h.01M12 12v5"/><circle cx="12" cy="12" r="9"/></svg>',
+    watch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v4l2.5 2"/><circle cx="12" cy="12" r="9"/></svg>',
+    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l8 14H4L12 5z"/><path d="M12 11v3"/></svg>',
+    act:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M7.5 12h9M10 17h4"/></svg>',
+    phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.7 3.6c.6 0 1.1.4 1.3 1l.7 2.1c.2.5 0 1.1-.4 1.5l-1 .7a12.3 12.3 0 0 0 5.8 5.8l.7-1c.3-.4.9-.6 1.4-.4l2.1.7c.6.2 1 .7 1 1.3v2c0 .8-.7 1.5-1.5 1.5C10.9 18.7 5.3 13 4.5 5.1c0-.8.7-1.5 1.5-1.5h.7z"/></svg>',
+    shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.2 8.2-7.5 9.8C7.7 20.2 4.5 16.6 4.5 12V6L12 3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'
+  };
+
+  /* ============ JS SECTION: DATA ============ */
+  const PATIENTS = [
+    { id:'p1', name:'Layla Mahmoud', initials:'LM', age:67, sex:'F', mrn:'VG-20418',
+      ward:'Al Ahrar Hospital', dx:'Post-op hip replacement', dxShort:'Post-op hip',
+      allergies:['Penicillin'], meds:['Enoxaparin 40 mg SC','Paracetamol 1 g PRN','Amlodipine 5 mg'],
+      history:['Hypertension','Type 2 diabetes','Cholecystectomy (2019)'], code:'Full code',
+      risk:34, riskFactors:['Age > 65','Post-op day 2','Hypertension'],
+      x:292, y:96, base:{hr:88,sbp:128,dbp:78,rr:16,temp:36.8},
+      crit:{hr:127,sbp:86,dbp:54,rr:29,temp:37.9} },
+
+    { id:'p2', name:'Omar Farouk', initials:'OF', age:54, sex:'M', mrn:'VG-20402',
+      ward:'Al Ahrar Hospital', bed:'09', dx:'Chest pain — observation', dxShort:'Chest pain',
+      allergies:['None known'], meds:['Aspirin 300 mg','Atorvastatin 40 mg','GTN spray PRN'],
+      history:['Smoker (20 py)','Family history of MI'], code:'Full code',
+      risk:52, riskFactors:['Chest pain workup','Elevated troponin','Smoker'],
+      x:352, y:132, base:{hr:104,sbp:138,dbp:86,rr:19,temp:36.9},
+      watchVals:{hr:112,sbp:130,dbp:82,rr:22,temp:37.0},
+      crit:{hr:134,sbp:96,dbp:60,rr:27,temp:37.4} },
+
+    { id:'p3', name:'Sara Adel', initials:'SA', age:29, sex:'F', mrn:'VG-20455',
+      ward:'Zagazig University', bed:'03', dx:'Laparoscopic appendectomy', dxShort:'Appendectomy',
+      allergies:['Latex'], meds:['Cefazolin 1 g','Ibuprofen 400 mg PRN','Ondansetron 4 mg PRN'],
+      history:['No chronic illness'], code:'Full code',
+      risk:18, riskFactors:['Post-op day 1','Young adult — low risk'],
+      x:112, y:98, base:{hr:76,sbp:116,dbp:72,rr:14,temp:36.6},
+      crit:{hr:118,sbp:88,dbp:56,rr:24,temp:38.4} },
+
+    { id:'p4', name:'Youssef Kamal', initials:'YK', age:72, sex:'M', mrn:'VG-20377',
+      ward:'Zagazig General · ICU', bed:'02', dx:'Decompensated heart failure', dxShort:'Heart failure',
+      allergies:['Sulfa drugs'], meds:['Furosemide 40 mg IV','Bisoprolol 2.5 mg','Spironolactone 25 mg'],
+      history:['Heart failure (EF 38%)','Atrial fibrillation','CKD stage 3'], code:'Full code',
+      risk:71, riskFactors:['Reduced EF 38%','Age > 70','CKD stage 3','AF'],
+      x:508, y:96, base:{hr:96,sbp:112,dbp:68,rr:20,temp:36.7},
+      watchVals:{hr:104,sbp:106,dbp:64,rr:23,temp:36.9},
+      crit:{hr:138,sbp:84,dbp:52,rr:31,temp:37.2} },
+
+    { id:'p5', name:'Nadia Hassan', initials:'NH', age:61, sex:'F', mrn:'VG-20461',
+      ward:'Zagazig University', bed:'07', dx:'Community-acquired pneumonia', dxShort:'Pneumonia',
+      allergies:['None known'], meds:['Ceftriaxone 2 g IV','Salbutamol neb PRN','Paracetamol 1 g'],
+      history:['Asthma','Obesity (BMI 32)'], code:'Full code',
+      risk:58, riskFactors:['Respiratory infection','Asthma','BMI 32'],
+      x:162, y:140, base:{hr:92,sbp:124,dbp:76,rr:22,temp:37.6},
+      watchVals:{hr:100,sbp:118,dbp:72,rr:25,temp:37.9},
+      crit:{hr:129,sbp:92,dbp:58,rr:32,temp:38.8} },
+
+    { id:'p6', name:'Karim Mostafa', initials:'KM', age:45, sex:'M', mrn:'VG-20433',
+      ward:'Al Ahrar Hospital', bed:'05', dx:'Diabetic foot — IV antibiotics', dxShort:'Diabetic foot',
+      allergies:['None known'], meds:['Piperacillin-tazobactam 4.5 g IV','Insulin glargine 18 u'],
+      history:['Type 1 diabetes','Neuropathy'], code:'Full code',
+      risk:41, riskFactors:['Type 1 diabetes','Active infection'],
+      x:324, y:88, base:{hr:84,sbp:132,dbp:82,rr:15,temp:37.1},
+      crit:{hr:124,sbp:94,dbp:60,rr:26,temp:39.2} },
+
+    { id:'plive', name:'Abo Elmajd', initials:'AE', age:18, sex:'M', mrn:'ESPband-01',
+      ward:'ESPband live device', bed:'LIVE', dx:'Live ESPband patient feed', dxShort:'ESPband live',
+      allergies:['6666'], meds:['666666666'], history:['Live device record'], code:'30100',
+      risk:0, riskFactors:['222222222'],
+      live:true, x:448, y:164, base:{hr:82,sbp:120,dbp:78,rr:16,temp:36.8},
+      crit:{hr:120,sbp:90,dbp:60,rr:28,temp:39.0} }
+  ];
+
+
+  // Additional fictional demo records (randomly generated, synthetic; no real medical information is implied).
+  const EXTRA_PATIENTS = [
+    {"id": "p7", "name": "Ziad Ashrii", "initials": "ZA", "age": 52, "sex": "M", "mrn": "VG-20357", "ward": "Zagazig University", "Street": "10", "dx": "Acute kidney injury", "dxShort": "AKI", "allergies": ["Aspirin"], "meds": ["IV fluids 0.9% NaCl", "Omeprazole 20 mg", "Hold ACE inhibitor"], "history": ["CKD stage 2", "Hypertension", "Gout"], "code": "Full code", "risk": 47, "riskFactors": ["Raised creatinine", "Hypertension"], "x": 60, "y": 140, "base": {"hr": 80, "sbp": 126, "dbp": 72, "rr": 20, "temp": 36.5}, "crit": {"hr": 124, "sbp": 84, "dbp": 49, "rr": 33, "temp": 38.6}},
+    {"id": "p8", "name": "Fattoh", "initials": "F", "age": 43, "sex": "F", "mrn": "VG-20354", "ward": "Zagazig university", "Stadium": "14", "dx": "Pulmonary embolism — anticoagulated", "dxShort": "PE", "allergies": ["Aspirin"], "meds": ["Heparin infusion", "Warfarin 5 mg", "Oxygen 2 L/min"], "history": ["Deep vein thrombosis (2024)", "Obesity (BMI 34)"], "code": "DNAR discussed with family", "risk": 59, "riskFactors": ["Prior DVT", "BMI 34"], "x": 390, "y": 100, "base": {"hr": 86, "sbp": 136, "dbp": 68, "rr": 15, "temp": 37.3}, "crit": {"hr": 129, "sbp": 97, "dbp": 43, "rr": 24, "temp": 38.9}},
+    {"id": "p9", "name": "Ziad Saeed", "initials": "ZS", "age": 61, "sex": "M", "mrn": "VG-20317", "ward": "Zagazig General · ICU", "University": "04", "dx": "COPD exacerbation", "dxShort": "COPD", "allergies": ["Iodine contrast"], "meds": ["Prednisolone 40 mg", "Ipratropium neb", "Salbutamol neb PRN", "Doxycycline 100 mg"], "history": ["COPD", "Smoker (30 py)", "Hypertension"], "code": "Full code", "risk": 56, "riskFactors": ["COPD", "Smoker", "Age > 60"], "x": 555, "y": 140, "base": {"hr": 94, "sbp": 117, "dbp": 67, "rr": 20, "temp": 36.8}, "crit": {"hr": 143, "sbp": 81, "dbp": 45, "rr": 31, "temp": 38.7}},
+    {"id": "p10", "name": "Asalogy", "initials": "A", "age": 58, "sex": "M", "mrn": "VG-20313", "ward": "Zagazig General · ICU", "Bus": "06", "dx": "Gastrointestinal bleed — observation", "dxShort": "GI bleed", "allergies": ["Latex"], "meds": ["Pantoprazole 40 mg IV", "Tranexamic acid 1 g", "Blood transfusion PRN"], "history": ["Peptic ulcer disease", "NSAID use"], "code": "Full code", "risk": 27, "riskFactors": ["GI bleeding", "NSAID use"], "x": 555, "y": 100, "base": {"hr": 77, "sbp": 133, "dbp": 71, "rr": 15, "temp": 37.3}, "crit": {"hr": 116, "sbp": 97, "dbp": 50, "rr": 26, "temp": 39.4}}
+  ];
+  EXTRA_PATIENTS.forEach(entry => PATIENTS.push(entry));
+
+  const state = {
+    selectedId:'plive',
+    paused:false,
+    alerts:[],
+    feed:[],
+    emergency:null,
+    lastDispatch:null,
+    verifying:[],
+    lastNoiseAt:0,
+    autoDemoDone:false,
+    consoleSeen:false,
+    demoTicks:0,
+    fileOpenFor:null
+  };
+
+  const byId = id => PATIENTS.find(p => p.id === id);
+
+  /* initialise mutable live state */
+  PATIENTS.forEach(p => {
+    const b = p.base;
+    p.v = { hr:b.hr, sbp:b.sbp, dbp:b.dbp, rr:b.rr, temp:b.temp };
+    p.stage = (p.id === 'p2' || p.id === 'p4') ? 'watch' : 'stable';
+    p.hrHist = Array.from({length:18}, () => b.hr + rand(-3,3));
+    p.alerted = false;
+    p.verifying = null;
+    p.marker = null;
+    p.homeX = p.x;
+    p.homeY = p.y;
+  });
+
+  /* ============ JS SECTION: ECG GENERATION ============ */
+  function ecgPoints(width, height, hr, abnormal){
+    const base = height * 0.62;
+    const amp = abnormal ? height * 0.72 : height * 0.58;
+    const beats = Math.max(4, Math.round(width / 68));
+    const I = width / beats;
+    const pts = [];
+    const push = (x, y) => pts.push([+x.toFixed(1), +y.toFixed(1)]);
+    push(0, base);
+    for (let k = 0; k < beats + 1; k++){
+      const x0 = k * I;
+      const wob = abnormal ? Math.sin(k * 1.9) * 2.2 : 0;
+      push(x0 + I*0.02, base + wob);
+      push(x0 + I*0.07, base - 2 + wob);           // P
+      push(x0 + I*0.11, base - 6 + wob);
+      push(x0 + I*0.15, base - 2 + wob);
+      push(x0 + I*0.18, base);
+      push(x0 + I*0.26, base + 5);                 // Q
+      push(x0 + I*0.305, base - amp * (0.92 + (abnormal ? Math.sin(k*3.1)*0.12 : 0))); // R
+      push(x0 + I*0.35, base + 13);                // S
+      push(x0 + I*0.40, base + (abnormal ? 3 : 0));
+      push(x0 + I*0.50, base - 1);
+      push(x0 + I*0.57, base - 9);                 // T
+      push(x0 + I*0.64, base - 2);
+      push(x0 + I*0.68, base);
+      push(x0 + I*0.99, base);
+    }
+    return pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  }
+
+  // hero strip
+  function initHeroEcg(){
+    const a = $('#heroEcgA'), b = $('#heroEcgB');
+    if (!a || !b) return;
+    const d = ecgPoints(600, 112, 88, false);
+    a.setAttribute('d', d);
+    b.setAttribute('d', d);
+  }
+
+  /* ============ JS SECTION: CLOCK ============ */
+  function tickClock(){
+    const el = $('#clock');
+    if (el) el.textContent = timeStr(new Date());
+  }
+
+  /* ============ JS SECTION: ROSTER ============ */
+  function renderRoster(){
+    const list = $('#rosterList');
+    const keepTop = list.scrollTop, keepLeft = list.scrollLeft;
+    const q = ($('#search').value || '').trim().toLowerCase();
+    const items = PATIENTS.filter(p => !q ||
+      (p.name + ' ' + p.ward + ' ' + p.bed + ' ' + p.dx + ' ' + p.mrn).toLowerCase().includes(q));
+    $('#rosterCount').textContent = items.length;
+    list.innerHTML = items.map(p => {
+      const cls = p.stage === 'critical' ? 's-critical' : p.stage === 'watch' ? 's-watch' : 's-stable';
+      const min = Math.min.apply(null, p.hrHist), max = Math.max.apply(null, p.hrHist);
+      const span = Math.max(8, max - min);
+      const spark = p.hrHist.map((v, i) =>
+        `${(i / (p.hrHist.length - 1) * 100).toFixed(1)},${(20 - ((v - min) / span) * 17 - 1.5).toFixed(1)}`).join(' ');
+      const stroke = p.stage === 'critical' ? '#dc2626' : p.stage === 'watch' ? '#d97706' : '#2f6b8a';
+      return `<div class="patient ${cls} ${p.id === state.selectedId ? 'sel' : ''}" data-id="${p.id}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}">
+        <div class="avatar">${p.initials}</div>
+        <div class="patient-main">
+          <div class="patient-name"><span class="status-dot"></span>${esc(p.name)}</div>
+          <div class="patient-sub">${esc(p.ward)} · Bed ${esc(p.bed)}</div>
+          <svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="${spark}" fill="none" stroke="${stroke}" stroke-width="1.3" opacity=".8" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+        <div class="patient-right">
+          <div class="patient-hr">${Math.round(p.v.hr)}</div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">No patients match that search.</div>';
+    list.scrollTop = keepTop;
+    list.scrollLeft = keepLeft;
+  }
+
+  /* ============================================================
+     JS SECTION: MAP  (Google Maps or Leaflet; settings are in CONFIG.map)
+     ============================================================ */
+  // Turns a patient into lat/lng. Real GPS (p.lat/p.lng) wins; otherwise the old x/y demo position is spread around the map centre.
+  function latLngOf(p){
+    if (p.lat != null && p.lng != null) return { lat:p.lat, lng:p.lng };
+    const c = CONFIG.map.center, sp = CONFIG.map.spanDegrees;
+    return { lat: c.lat + (180 - p.y) * sp.lat / 360, lng: c.lng + (p.x - 320) * sp.lng / 640 };
+  }
+  function selectPatient(id){ state.selectedId = id; renderRoster(); renderSelected(); }
+
+  const MapView = {
+    map:null, google:false, markers:{}, ambulance:null, route:null,
+    init(){
+      const c = CONFIG.map, el = $('#map');
+      if (window.MAP_PROVIDER === 'google' && typeof google !== 'undefined' && google.maps){
+        this.google = true;
+        this.map = new google.maps.Map(el, { center:c.center, zoom:c.zoom, zoomControl:false, streetViewControl:false, mapTypeControl:false, fullscreenControl:false });
+      } else if (typeof L !== 'undefined'){
+        this.map = L.map(el, { zoomControl:false }).setView([c.center.lat, c.center.lng], c.zoom);
+        // Build one tile layer per entry in CONFIG.map.layers and add the switcher.
+        const base = {};
+        c.layers.forEach((l, i) => {
+          base[l.name] = L.tileLayer(l.url, { attribution:l.attribution, maxZoom:19, subdomains:'abc' });
+          if (i === 0) base[l.name].addTo(this.map);
+        });
+        if (c.layers.length > 1) L.control.layers(base, null, { position:'topright' }).addTo(this.map);
+      } else {
+        el.innerHTML = '<p style="padding:20px">The map library could not load. Check your internet connection.</p>';
+      }
+    },
+    setMarker(p, color, selected){
+      if (!this.map) return;
+      const pos = latLngOf(p), r = selected ? 11 : 8, label = p.name + ' · ' + p.ward + ' · Bed ' + p.bed;
+      let m = this.markers[p.id];
+      if (this.google){
+        const icon = { path:google.maps.SymbolPath.CIRCLE, scale:r, fillColor:color, fillOpacity:1, strokeColor:'#fff', strokeWeight:2 };
+        if (!m){ m = this.markers[p.id] = new google.maps.Marker({ map:this.map, position:pos, title:label, icon }); m.addListener('click', () => selectPatient(p.id)); }
+        else { m.setPosition(pos); m.setIcon(icon); }
+      } else {
+        const style = { radius:r, color:'#fff', weight:2, fillColor:color, fillOpacity:1 };
+        if (!m){ m = this.markers[p.id] = L.circleMarker([pos.lat, pos.lng], style).addTo(this.map).bindTooltip(label); m.on('click', () => selectPatient(p.id)); }
+        else { m.setLatLng([pos.lat, pos.lng]); m.setStyle(style); }
+      }
+    },
+    // Ambulance drives from CONFIG.map.ambulanceBase to the patient (simple straight line, 2.6 s).
+    sendAmbulance(to){
+      if (!this.map) return;
+      const from = CONFIG.map.ambulanceBase, g = this.google;
+      const place = pos => g ? this.ambulance.setPosition(pos) : this.ambulance.setLatLng([pos.lat, pos.lng]);
+      if (!this.ambulance){
+        this.ambulance = g
+          ? new google.maps.Marker({ map:this.map, position:from, title:'Ambulance 123', label:{ text:'A', color:'#fff' }, icon:{ path:google.maps.SymbolPath.CIRCLE, scale:11, fillColor:'#1f4f8f', fillOpacity:1, strokeColor:'#fff', strokeWeight:2 } })
+          : L.circleMarker([from.lat, from.lng], { radius:10, color:'#fff', weight:2, fillColor:'#1f4f8f', fillOpacity:1 }).addTo(this.map).bindTooltip('Ambulance 123');
+      }
+      if (this.route) (g ? this.route.setMap(null) : this.route.remove());
+      this.route = g
+        ? new google.maps.Polyline({ map:this.map, path:[from, to], strokeColor:'#1f4f8f', strokeWeight:3 })
+        : L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color:'#1f4f8f', weight:3, dashArray:'6 6' }).addTo(this.map);
+      const t0 = performance.now();
+      (function step(now){
+        const k = Math.min(1, (now - t0) / 2600);
+        place({ lat: from.lat + (to.lat - from.lat) * k, lng: from.lng + (to.lng - from.lng) * k });
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    },
+    zoom(delta){ if (this.map) this.map.setZoom(this.map.getZoom() + delta); },
+    reset(){
+      if (!this.map) return;
+      const c = CONFIG.map;
+      if (this.google){ this.map.setCenter(c.center); this.map.setZoom(c.zoom); } else this.map.setView([c.center.lat, c.center.lng], c.zoom);
+    }
+  };
+
+
+  function patientColor(p){ return p.stage === 'critical' ? '#dc2626' : p.stage === 'watch' ? '#d97706' : '#15803d'; }
+  function renderMarkers(){ PATIENTS.forEach(p => MapView.setMarker(p, patientColor(p), p.id === state.selectedId)); }
+  function updateMarkers(){ renderMarkers(); updateMapFoot(); }
+
+  function updateMapFoot(){ /* Under-map patient summary removed for compact layout. */
+  }
+
+  /* ============ JS SECTION: SELECTED PATIENT PANEL ============ */
+  function renderSelected(){
+    const p = byId(state.selectedId);
+    if (!p) return;
+    const chipMap = { stable:['chip-green','Stable'], watch:['chip-amber','Watching'], critical:['chip-red','Critical'] };
+    const [chipCls, chipTxt] = chipMap[p.stage];
+    const stat = $('#vStatus');
+    stat.className = 'chip ' + chipCls;
+    stat.textContent = chipTxt;
+    $('#vAvatar').textContent = p.initials;
+    $('#vName').textContent = p.name;
+    $('#vMeta').textContent = (p.age == null ? 'Live ESPband patient' : p.age + ' y · ' + p.sex) + ' · ' + p.dx;
+
+    $('#vHr').textContent = Math.round(p.v.hr);
+    $('#vBp').textContent = Math.round(p.v.sbp) + '/' + Math.round(p.v.dbp);
+    $('#vRr').textContent = Math.round(p.v.rr);
+    $('#vTemp').textContent = p.v.temp.toFixed(1);
+    $('#ecgHr').textContent = Math.round(p.v.hr);
+
+    const b = p.base;
+    setTrend('#trHr', p.v.hr - b.hr, 0);
+    setTrend('#trRr', p.v.rr - b.rr, 0);
+
+    $('#tileHr').className = 'vtile' + (p.stage === 'critical' ? ' alarm' : p.stage === 'watch' ? ' warn' : '');
+    $('#tileRr').className = 'vtile' + (p.stage !== 'stable' ? (p.v.rr > 26 ? ' alarm' : ' warn') : '');
+    $('#tileBp').className = 'vtile' + (p.stage === 'critical' ? ' alarm' : '');
+    $('#tileTemp').className = 'vtile' + (p.v.temp > 38.2 ? ' alarm' : p.v.temp > 37.7 ? ' warn' : '');
+
+    const ecg = $('#ecgLine');
+    ecg.setAttribute('points', ecgPoints(600, 88, p.v.hr, p.stage === 'critical').replace(/[ML]/g, ' ').trim());
+    ecg.setAttribute('stroke', p.stage === 'critical' ? '#ff7a85' : p.stage === 'watch' ? '#fbbf24' : '#b3d8e0');
+
+    renderNote(p);
+    updateMarkers();
+  }
+
+  function setTrend(sel, delta, unit){
+    const el = $(sel);
+    if (!el) return;
+    if (Math.abs(delta) < 2){ el.textContent = '≈'; el.className = 'trend t-flat'; return; }
+    el.textContent = (delta > 0 ? '▲' : '▼') + Math.abs(Math.round(delta));
+    el.className = 'trend ' + (delta > 0 ? 't-up' : 't-down');
+  }
+
+  function renderNote(p){
+    const note = $('#aiNote'), txt = $('#aiNoteText');
+    note.className = 'ai-note';
+    if (p.stage === 'critical'){
+      note.classList.add('alert');
+      txt.innerHTML = '<b>Verified deterioration.</b> Multi-signal confirmation in progress — emergency escalation active.';
+    } else if (p.verifying){
+      note.classList.add('watch');
+      txt.innerHTML = '<b>Verifying…</b> Trend persisting · ' + p.verifying.got + ' of ' + p.verifying.need + ' corroborating reads · model confidence ' + p.verifying.conf + '%.';
+    } else if (p.stage === 'watch'){
+      note.classList.add('watch');
+      txt.innerHTML = '<b>Watching:</b> ' + describeDeviation(p) + ' within the verification window — no emergency call yet.';
+    } else {
+      txt.innerHTML = '<b>AI:</b> all signals within ' + esc(p.name.split(' ')[0]) + '’s personal baseline — no alert.';
+    }
+  }
+
+  function describeDeviation(p){
+    const parts = [];
+    const b = p.base;
+    if (p.v.hr - b.hr > 12) parts.push('HR +' + Math.round(p.v.hr - b.hr) + ' bpm');
+    if (p.v.rr - b.rr > 3) parts.push('RR +' + Math.round(p.v.rr - b.rr));
+    if (b.sbp - p.v.sbp > 8) parts.push('SBP −' + Math.round(b.sbp - p.v.sbp));
+    return parts.length ? parts.join(' · ') : 'minor fluctuation';
+  }
+
+  /* ============ JS SECTION: VITALS SIMULATION ============ */
+  function tickVitals(){
+    PATIENTS.forEach(p => {
+      if (p.live) return;
+      const crit = p.stage === 'critical';
+      const target = crit ? p.crit
+        : p.verifying ? p.crit
+        : (p.stage === 'watch' && p.watchVals) ? p.watchVals
+        : p.base;
+      const k = crit ? 0.28 : 0.34;
+      p.v.hr   = clamp(p.v.hr   + (target.hr   - p.v.hr)   * k + rand(-1.6, 1.6), 40, 190);
+      p.v.sbp  = clamp(p.v.sbp  + (target.sbp  - p.v.sbp)  * k + rand(-1.5, 1.5), 60, 200);
+      p.v.dbp  = clamp(p.v.dbp  + (target.dbp  - p.v.dbp)  * k + rand(-1.2, 1.2), 35, 120);
+      p.v.rr   = clamp(p.v.rr   + (target.rr   - p.v.rr)   * k + rand(-0.8, 0.8), 6, 44);
+      p.v.temp = clamp(p.v.temp + (target.temp - p.v.temp) * k + rand(-0.06, 0.06), 34.5, 41);
+
+      p.hrHist.push(p.v.hr);
+      if (p.hrHist.length > 18) p.hrHist.shift();
+
+      // slow location drift (patient stays near their room unless critical)
+      const amp = crit ? 9 : 2.6;
+      p.x = clamp(p.x + rand(-amp, amp) + (p.homeX - p.x) * 0.08, 50, 616);
+      p.y = clamp(p.y + rand(-amp, amp) + (p.homeY - p.y) * 0.08, 56, 200);
+
+      // verification progression
+      if (p.verifying){
+        p.verifying.got += 1;
+        if (p.verifying.got >= p.verifying.need){
+          const conf = p.verifying.conf;
+          p.verifying = null;
+          verifyAlert(p, conf);
+        } else if (p.id === state.selectedId){
+          renderNote(p);
+        }
+      }
+    });
+
+    if (!REDUCED){
+      const heroHr = 86 + Math.round(rand(-3, 3));
+      $('#heroHr').textContent = heroHr;
+      $('#heroRr').textContent = 16;
+      $('#heroBp').textContent = '128/78';
+    }
+  }
+
+  /* ============ JS SECTION: ALERTS ============ */
+  function signalList(p){
+    const b = p.base, out = [];
+    const dhr = Math.round(p.v.hr - b.hr);
+    if (dhr >= 12) out.push('HR +' + dhr + ' bpm vs baseline');
+    const drr = Math.round(p.v.rr - b.rr);
+    if (drr >= 3) out.push('RR +' + drr + ' /min');
+    const dsbp = Math.round(b.sbp - p.v.sbp);
+    if (dsbp >= 8) out.push('SBP −' + dsbp + ' mmHg');
+    if (p.v.temp >= 37.8) out.push('Temp ' + p.v.temp.toFixed(1) + ' °C');
+    if (!out.length) out.push('Sustained trend across 3 corroborating reads');
+    out.push('Location in ' + p.ward + ' · Bed ' + p.bed);
+    out.push('No motion artefact');
+    return out;
+  }
+
+  function startVerification(p, conf){
+    if (p.alerted || p.verifying) return;
+    p.stage = 'watch';
+    p.verifying = { got:1, need:3, conf: conf || (90 + Math.floor(Math.random() * 7)) };
+    addFeed('watch', `<b>${esc(p.name)}</b> · possible deterioration — starting ${p.verifying.need}-read corroboration at ${p.verifying.conf}% confidence.`);
+    if (p.id === state.selectedId) renderNote(p);
+    toast('warn', 'Verifying possible deterioration', `${p.name} · 2+ signals required before escalation`);
+    renderRoster();
+  }
+
+  function verifyAlert(p, conf){
+    const existing = state.alerts.find(a => a.patientId === p.id && (a.status === 'active' || a.status === 'dispatched'));
+    if (existing) return;
+    const alert = {
+      id: 'a' + Date.now(),
+      patientId: p.id,
+      t: Date.now(),
+      conf: conf || 92,
+      signals: signalList(p),
+      status: 'active',
+      responseSec: null
+    };
+    state.alerts.unshift(alert);
+    p.stage = 'critical';
+    p.alerted = true;
+    addFeed('alert', `<b>VERIFIED ALERT</b> · ${esc(p.name)} — ${alert.signals.slice(0,3).join(' · ')}. Emergency protocol armed.`);
+    renderAlerts();
+    renderRoster();
+    renderSelected();
+    if (p.id === state.selectedId) renderNote(p);
+    updateKpis();
+    toast('danger', 'Verified emergency alert', `${p.name} · ${conf}% confidence · ${p.ward} Bed ${p.bed}`);
+    beep([880, 660]);
+    if (!state.fileOpenFor) openEmergency(p, alert);
+    else addFeed('act', 'Emergency escalation queued — close the open file to view the live call, or dispatch from the alert card.');
+  }
+
+  function renderAlerts(){
+    const wrap = $('#alertList');
+    const active = state.alerts.filter(a => a.status === 'active').length;
+    const badge = $('#alertBadge');
+    badge.textContent = active;
+    badge.className = 'chip' + (active ? ' chip-red' : '');
+    if (!state.alerts.length){
+      wrap.innerHTML = '<div class="empty">No verified alerts.</div>';
+      updateKpis(); return;
+    }
+    wrap.innerHTML = state.alerts.slice(0, 6).map(a => {
+      const p = byId(a.patientId);
+      const t = new Date(a.t);
+      const mmss = pad2(t.getHours()) + ':' + pad2(t.getMinutes());
+      if (a.status === 'active'){
+        return `<div class="alert-card" data-alert="${a.id}">
+          <div class="alert-top"><span class="alert-tag">Verified alert</span><time>${mmss}</time></div>
+          <h5>${esc(p.name)} · ${esc(p.ward)} Bed ${esc(p.bed)}</h5>
+          <div class="signals">${a.signals.slice(0,3).map(esc).join(' · ')}</div>
+          <div class="conf-row"><span>Conf.</span><div class="conf-bar"><i style="width:${a.conf}%"></i></div><b>${a.conf}%</b></div>
+          <div class="alert-actions">
+            <button class="btn btn-danger btn-sm" data-dispatch="${a.id}">Dispatch 123</button>
+            <button class="btn btn-ghost btn-sm" data-triage="${a.id}">Triage</button>
+          </div>
+        </div>`;
+      }
+      if (a.status === 'dispatched'){
+        return `<div class="alert-card">
+          <div class="alert-top"><span class="alert-tag ok">Dispatched</span><time>${mmss}</time></div>
+          <h5>${esc(p.name)} · ambulance en route</h5>
+          <div class="alert-outcome">${ICON.act} Connected in ${a.responseSec}s · responder has live location</div>
+        </div>`;
+      }
+      return `<div class="alert-card resolved">
+        <div class="alert-top"><span class="alert-tag">${a.status === 'overridden' ? 'Clinician override' : 'Acknowledged'}</span><time>${mmss}</time></div>
+        <h5>${esc(p.name)}</h5>
+        <div class="alert-outcome">${a.status === 'overridden' ? 'Call cancelled — logged as false alarm for model review' : 'Patient stabilised by responding team'}</div>
+      </div>`;
+    }).join('');
+    updateKpis();
+  }
+
+  function updateKpis(){
+    const active = state.alerts.filter(a => a.status === 'active').length;
+    $('#kpiAlerts').textContent = active;
+    $('#kpiMonitored').textContent = PATIENTS.length;
+    if (state.lastDispatch){
+      $('#kpiResp').innerHTML = state.lastDispatch + '<span>s</span>';
+    }
+    // session false-alarm estimate: starts at the monitored baseline and only
+    // moves when a clinician actually overrides a verified alert
+    const overrides = state.alerts.filter(a => a.status === 'overridden').length;
+    const rate = (1.2 + overrides * 0.6).toFixed(1);
+    $('#kpiFalse').innerHTML = rate + '<span>%</span>';
+  }
+
+  /* ============ JS SECTION: FEED ============ */
+  function addFeed(type, html, time){
+    const el = $('#feed');
+    const icon = { info:ICON.info, watch:ICON.watch, alert:ICON.alert, act:ICON.act, filter:ICON.filter }[type] || ICON.info;
+    const d = new Date();
+    const item = document.createElement('div');
+    item.className = 'feed-item fi-' + type;
+    item.innerHTML = `<div class="fi-icon">${icon}</div><div><p>${html}</p><span class="fi-time">${time || timeStr(d)}</span></div>`;
+    el.insertBefore(item, el.firstChild);
+    while (el.children.length > 30) el.removeChild(el.lastChild);
+  }
+
+  /* ============ JS SECTION: TOASTS ============ */
+  function toast(type, title, body){
+    const host = $('#toasts');
+    const icon = type === 'danger' ? ICON.alert : type === 'warn' ? ICON.watch : ICON.shield;
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML = icon + '<div><b>' + esc(title) + '</b>' + esc(body) + '</div>';
+    host.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 340); }, 5200);
+  }
+
+  /* ============ JS SECTION: AUDIO (BEST EFFORT) ============ */
+  let actx = null;
+  function beep(freqs){
+    try{
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const t0 = actx.currentTime + i * 0.16;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0); o.stop(t0 + 0.16);
+      });
+    }catch(e){ /* audio optional */ }
+  }
+
+  /* ============ JS SECTION: EMERGENCY MODAL ============ */
+  const RING_LEN = 175.9;
+  function openEmergency(p, alert){
+    if (state.emergency) return;
+    const card = $('#emCard');
+    card.classList.remove('connected');
+    $('#emActions').style.display = 'flex';
+    $('#emSignals').innerHTML = alert.signals.map(s => '<span>' + esc(s) + '</span>').join('');
+    $('#emPatient').textContent = p.name + ' · ' + p.mrn + ' · ' + p.age + p.sex;
+    $('#emLoc').textContent = p.ward + ' · Bed ' + p.bed + ' · inside ' + p.ward + ' geofence';
+    $('#emVitals').textContent = 'HR ' + Math.round(p.v.hr) + ' · ' + Math.round(p.v.sbp) + '/' + Math.round(p.v.dbp) + ' · RR ' + Math.round(p.v.rr);
+    $('#emConf').textContent = alert.conf + '% · 2+ signals confirmed';
+    $('#emTitle').textContent = 'Calling emergency services…';
+    $('#emSub').textContent = 'Verified deterioration · automated dispatch';
+    $('#emStatus').textContent = 'Patient file, vitals snapshot and coordinates transmitted to the responding team.';
+    $('#emLog').innerHTML = '';
+    $('#emRing').style.strokeDashoffset = '0';
+    $('#emCountdown').textContent = '8';
+    $('#emHint').innerHTML = 'Dialling ambulance <b>123</b> in <b>8 s</b>. Cancel if this is a false alarm.';
+
+    const total = 8000;
+    const start = Date.now();
+    $('#modal').classList.add('open');
+    $('#modal').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    state.emergency = {
+      patientId: p.id, alertId: alert.id, start, total,
+      timer: setInterval(() => {
+        const el = Date.now() - start;
+        const rem = Math.max(0, total - el);
+        const secs = Math.ceil(rem / 1000);
+        $('#emCountdown').textContent = secs;
+        $('#emRing').style.strokeDashoffset = String(RING_LEN * (1 - rem / total));
+        $('#emHint').innerHTML = 'Dialling ambulance <b>123</b> in <b>' + secs + ' s</b>. Cancel if this is a false alarm.';
+        if (rem <= 0) connectCall(true);
+      }, 100)
+    };
+    beep([720, 720, 940]);
+  }
+
+  function closeEmergency(){
+    const e = state.emergency;
+    if (e && e.timer) clearInterval(e.timer);
+    state.emergency = null;
+    $('#modal').classList.remove('open');
+    $('#modal').setAttribute('aria-hidden', 'true');
+    if (!state.fileOpenFor) document.body.style.overflow = '';
+  }
+
+  function armBackgroundDial(alertId, ms){
+    const alert = state.alerts.find(a => a.id === alertId);
+    if (!alert) return;
+    setTimeout(() => {
+      if (alert.status !== 'active') return;
+      const p = byId(alert.patientId);
+      const secs = Math.max(1, Math.round((Date.now() - alert.t) / 1000));
+      alert.status = 'dispatched';
+      alert.responseSec = secs;
+      state.lastDispatch = secs;
+      addFeed('act', '<b>Ambulance 123 auto-dialled</b> for ' + esc(p.name) + ' — escalation window expired with no clinician override.');
+      toast('danger', 'Emergency auto-dialled', p.name + ' · responder has file + live location');
+      renderAlerts(); updateKpis();
+      beep([720, 720, 940]);
+    }, Math.max(600, ms));
+  }
+
+  function connectCall(auto){
+    const e = state.emergency;
+    if (!e) return;
+    if (e.timer) clearInterval(e.timer);
+    e.timer = null;
+    const p = byId(e.patientId);
+    const alert = state.alerts.find(a => a.id === e.alertId);
+    const secs = Math.max(1, Math.round((Date.now() - alert.t) / 1000));
+    alert.status = 'dispatched';
+    alert.responseSec = secs;
+    state.lastDispatch = secs;
+
+    const card = $('#emCard');
+    card.classList.add('connected');
+    $('#emTitle').textContent = 'Emergency line connected';
+    $('#emSub').textContent = 'Ambulance 123 · call ID EM-' + String(Date.now()).slice(-6);
+    $('#emActions').style.display = 'none';
+    const now = new Date();
+    const t = () => timeStr(new Date());
+    $('#emLog').innerHTML =
+      '<div><span>' + t() + '</span> · dialling 123 → ambulance dispatch</div>' +
+      '<div><span>' + t() + '</span> · line connected</div>' +
+      '<div><span>' + t() + '</span> · file, vitals and location sent: ' + esc(p.name) + ', ' + esc(p.ward) + ' Bed ' + esc(p.bed) + '</div>';
+    $('#emStatus').textContent = 'ETA requested · responder now tracking ' + p.name + ' live in ' + p.ward + ' Bed ' + p.bed + '.';
+
+    // ambulance moves to patient
+    MapView.sendAmbulance(latLngOf(p));   // ambulance drives to the patient on the real map
+
+    addFeed('act', '<b>Ambulance 123 connected</b> for <b>' + esc(p.name) + '</b> in ' + esc(p.ward) + ' Bed ' + esc(p.bed) + ' — full file + live location transmitted.');
+    renderAlerts();
+    updateKpis();
+    toast('ok', 'Emergency call connected', 'Responder has patient file and live location · ' + secs + ' s from alert');
+    beep([660, 880]);
+  }
+
+  function cancelCall(){
+    const e = state.emergency;
+    const alert = state.alerts.find(a => a.id === e.alertId);
+    const p = byId(e.patientId);
+    alert.status = 'overridden';
+    p.stage = 'stable';
+    p.alerted = true;
+    p.verifying = null;
+    p.watchVals = null;
+    closeEmergency();
+    document.body.style.overflow = '';
+    addFeed('filter', '<b>Clinician override</b> on ' + esc(p.name) + ' — emergency call cancelled, event logged for model review.');
+    toast('ok', 'Call cancelled by clinician', 'No dispatch. Override recorded in the audit trail.');
+    renderAlerts();
+    renderRoster();
+    renderSelected();
+    updateKpis();
+    beep([520, 420]);
+  }
+
+  /* ============ JS SECTION: PATIENT FILE ============ */
+  function openFile(id){
+    const p = byId(id);
+    state.selectedId = id;
+    state.fileOpenFor = id;
+    renderRoster();
+    renderSelected();
+    $('#fmAvatar').textContent = p.initials;
+    $('#fmTitle').textContent = p.name;
+    $('#fmSub').textContent = p.mrn + ' · ' + p.age + ' y · ' + p.sex + ' · ' + p.ward + ' · Bed ' + p.bed;
+    const chipMap = { stable:['chip-green','Stable'], watch:['chip-amber','Watching'], critical:['chip-red','Critical'] };
+    const [c, t] = chipMap[p.stage];
+    $('#fmStatus').className = 'chip ' + c;
+    $('#fmStatus').textContent = t;
+
+    const body = $('#fmBody');
+    body.innerHTML = '<div class="fm-loading"><span class="spinner"></span> Fetching complete patient file…</div>';
+    $('#fileModal').classList.add('open');
+    $('#fileModal').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => {
+      if (state.fileOpenFor !== id) return;
+      body.innerHTML = fileHtml(p);
+      bindFileActions(p);
+    }, 620);
+  }
+
+  function fileHtml(p){
+    return `
+      <div class="fm-sec"><h4>Admission</h4>
+        <div class="fm-grid">
+          <div class="fm-cell"><span>Diagnosis</span><b>${esc(p.dx)}</b></div>
+          <div class="fm-cell"><span>Location</span><b>${esc(p.ward)} · Bed ${esc(p.bed)}</b></div>
+          <div class="fm-cell"><span>Code status</span><b>${esc(p.code)}</b></div>
+        </div></div>
+      <div class="fm-sec"><h4>Live vitals</h4>
+        <div class="fm-vitals">
+          <div><span>HR</span><b id="fmHr">${Math.round(p.v.hr)}</b></div>
+          <div><span>BP</span><b id="fmBp">${Math.round(p.v.sbp)}/${Math.round(p.v.dbp)}</b></div>
+          <div><span>RR</span><b id="fmRr">${Math.round(p.v.rr)}</b></div>
+          <div><span>Temp</span><b id="fmTemp">${p.v.temp.toFixed(1)}</b></div>
+        </div></div>
+      <div class="fm-sec"><h4>AI deterioration risk</h4>
+        <div class="fm-risk">
+          <div class="fm-risk-top"><span>Risk score</span><b id="fmRiskScore">${p.risk}%</b></div>
+          <div class="risk-bar"><i id="fmRiskBar" style="width:${p.risk}%"></i></div>
+          <ul>${p.riskFactors.map(f => '<li>' + esc(f) + '</li>').join('')}</ul>
+        </div></div>
+      <div class="fm-sec"><h4>Allergies</h4>
+        <div class="chips">${p.allergies.map(a => '<span class="chip ' + (a === 'None known' ? '' : 'chip-red') + '">' + esc(a) + '</span>').join('')}</div></div>
+      <div class="fm-sec"><h4>Medications</h4>${p.meds.map(m => '<div class="list-line">' + esc(m) + '</div>').join('')}</div>
+      <div class="fm-sec"><h4>History</h4>${p.history.map(h => '<div class="list-line">' + esc(h) + '</div>').join('')}</div>
+      <div class="fm-actions">
+        <button class="btn btn-ghost" data-close-file type="button">Close file</button>
+        <button class="btn btn-danger" data-call-file="${p.id}" type="button">${ICON.phone} Call emergency for ${esc(p.name.split(' ')[0])}</button>
+      </div>`;
+  }
+
+  function bindFileActions(p){
+    $$('[data-close-file]', $('#fileModal')).forEach(b => b.addEventListener('click', closeFile));
+    const call = $('[data-call-file]', $('#fileModal'));
+    if (call){
+      call.addEventListener('click', () => {
+        closeFile();
+        manualAlert(p);
+      });
+    }
+  }
+
+  function closeFile(){
+    state.fileOpenFor = null;
+    $('#fileModal').classList.remove('open');
+    $('#fileModal').setAttribute('aria-hidden', 'true');
+    if (!state.emergency) document.body.style.overflow = '';
+  }
+
+  function manualAlert(p){
+    const falseAlert = {
+      id:'m' + Date.now(), patientId:p.id, t:Date.now(), conf:96,
+      signals: signalList(p), status:'active', responseSec:null
+    };
+    state.alerts.unshift(falseAlert);
+    p.stage = 'critical';
+    p.alerted = true;
+    renderAlerts(); renderRoster(); renderSelected();
+    addFeed('alert', '<b>Manual emergency request</b> for ' + esc(p.name) + ' by clinician — location and file transmitted.');
+    toast('danger', 'Emergency protocol started', p.name + ' · manual clinician request');
+    setTimeout(() => openEmergency(p, falseAlert), 320);
+  }
+
+  /* ============ JS SECTION: INTERACTIONS ============ */
+  $('#rosterList').addEventListener('click', ev => {
+    const row = ev.target.closest('.patient');
+    if (!row) return;
+    state.selectedId = row.dataset.id;
+    renderRoster(); renderSelected();
+  });
+  $('#rosterList').addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const row = ev.target.closest('.patient');
+    if (!row) return;
+    ev.preventDefault();
+    state.selectedId = row.dataset.id;
+    renderRoster(); renderSelected();
+  });
+  $('#search').addEventListener('input', renderRoster);
+
+  $('#alertList').addEventListener('click', ev => {
+    const d = ev.target.closest('[data-dispatch]');
+    const t = ev.target.closest('[data-triage]');
+    if (d){
+      const alert = state.alerts.find(a => a.id === d.dataset.dispatch);
+      const p = byId(alert.patientId);
+      state.selectedId = p.id;
+      renderRoster(); renderSelected();
+      openEmergency(p, alert);
+    }
+    if (t){
+      const alert = state.alerts.find(a => a.id === t.dataset.triage);
+      alert.status = 'overridden';
+      const p = byId(alert.patientId);
+      p.stage = 'stable'; p.alerted = true; p.verifying = null; p.watchVals = null;
+      addFeed('filter', '<b>Triage nurse cleared</b> alert on ' + esc(p.name) + ' — documented as false alarm.');
+      toast('ok', 'Alert triaged as false', p.name + ' · logged for model review');
+      renderAlerts(); renderRoster(); renderSelected();
+    }
+  });
+
+  $('#btnFile').addEventListener('click', () => openFile(state.selectedId));
+  $('#btnPause').addEventListener('click', () => {
+    state.paused = !state.paused;
+    $('#btnPause').textContent = state.paused ? 'Resume' : 'Pause';
+    $('#btnPause').className = 'btn btn-sm ' + (state.paused ? 'btn-primary' : 'btn-ghost');
+    addFeed('info', state.paused ? 'Data stream paused by operator — AI monitoring continues on last received values.' : 'Data stream resumed — all sensors back to 1 Hz.');
+  });
+
+  $('#btnSim').addEventListener('click', () => {
+    let p = byId(state.selectedId);
+    if (p.stage === 'critical') p = PATIENTS.find(x => x.stage !== 'critical') || p;
+    state.selectedId = p.id;
+    p.stage = 'watch';
+    p.watchVals = {
+      hr:(p.base.hr + p.crit.hr) / 2,
+      sbp:(p.base.sbp + p.crit.sbp) / 2,
+      dbp:(p.base.dbp + p.crit.dbp) / 2,
+      rr:(p.base.rr + p.crit.rr) / 2,
+      temp:(p.base.temp + p.crit.temp) / 2
+    };
+    p.alerted = false;
+    p.verifying = null;
+    // jump the vitals toward deterioration, then ask the AI to verify
+    p.v.hr = p.crit.hr - 8;
+    p.v.sbp = p.crit.sbp + 6;
+    p.v.rr = p.crit.rr - 2;
+    p.v.temp = p.crit.temp - 0.3;
+    renderRoster(); renderSelected();
+    startVerification(p, 93);
+  });
+
+  // emergency modal buttons
+  $('#emCall').addEventListener('click', () => connectCall(false));
+  $('#emCancel').addEventListener('click', cancelCall);
+  $('#emClose').addEventListener('click', () => {
+    // closing before dispatch keeps the alert armed for automatic dialling
+    const e = state.emergency;
+    if (!e) return;
+    const remMs = Math.max(600, e.total - (Date.now() - e.start));
+    const alert = state.alerts.find(a => a.id === e.alertId);
+    closeEmergency();
+    if (alert && alert.status === 'active'){
+      armBackgroundDial(alert.id, remMs);
+      const p = byId(alert.patientId);
+      addFeed('alert', 'Escalation window closed — auto-dial armed, <b>' + Math.ceil(remMs / 1000) + ' s</b> remaining. Cancel from the alert card to stop it.');
+      toast('warn', 'Auto-dial still armed', p.name + ' · reopen from the alert card to cancel or connect');
+      renderAlerts();
+    }
+  });
+  $('#emDone').addEventListener('click', () => {
+    closeEmergency();
+    document.body.style.overflow = '';
+    if (state.fileOpenFor) document.body.style.overflow = 'hidden';
+  });
+  $('#modal').querySelector('.modal-backdrop').addEventListener('click', () => {
+    $('#emClose').click();
+  });
+  $('#fmClose').addEventListener('click', closeFile);
+
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    if ($('#modal').classList.contains('open')) $('#emClose').click();
+    else if ($('#fileModal').classList.contains('open')) closeFile();
+  });
+
+  /* ============ JS SECTION: FEED SEEDS ============ */
+  function seedFeed(){
+    addFeed('info', '<b>System online.</b> 10 patients streaming vitals + UWB location at 1 Hz. AI baselines loaded.');
+    addFeed('info', 'Patient file store connected · median fetch <b>0.9 s</b>.');
+    addFeed('filter', 'Motion artefact on <b>Zagazig University · Bed 03</b> filtered — single-sensor blip, no escalation.');
+    addFeed('info', 'Shift handover generated for 10 patients · no outstanding tasks.');
+  }
+
+  /* ============ JS SECTION: MAIN LOOP ============ */
+  let tickCount = 0;
+  function loop(){
+    tickCount++;
+    tickClock();
+    if (!state.paused){
+      tickVitals();
+      renderRoster();
+      renderSelected();
+      updateMarkers();
+
+      // keep an open file's live vitals fresh
+      if (state.fileOpenFor){
+        const fp = byId(state.fileOpenFor);
+        if (fp && $('#fmHr')){
+          $('#fmHr').textContent = Math.round(fp.v.hr);
+          $('#fmBp').textContent = Math.round(fp.v.sbp) + '/' + Math.round(fp.v.dbp);
+          $('#fmRr').textContent = Math.round(fp.v.rr);
+          $('#fmTemp').textContent = fp.v.temp.toFixed(1);
+          const live = Math.round(clamp(fp.risk + (fp.stage === 'critical' ? 34 : fp.stage === 'watch' ? 9 : 0), 5, 98));
+          const rs = $('#fmRiskScore'), rb = $('#fmRiskBar');
+          if (rs) rs.textContent = live + '%';
+          if (rb) rb.style.width = live + '%';
+        }
+      }
+
+      // occasional benign artefact — shows the noise-filtering in action
+      if (tickCount % 9 === 0){
+        const p = PATIENTS[Math.floor(Math.random() * PATIENTS.length)];
+        if (p.stage !== 'critical'){
+        }
+      }
+      if (tickCount % 5 === 0) updateKpis();
+    }
+
+    // scripted demo — only runs once the console has actually been seen
+    if (state.consoleSeen && !state.autoDemoDone && !state.paused){
+      state.demoTicks++;
+      const p = byId('p5');
+      if (state.demoTicks === 6 && p && p.stage !== 'critical' && !p.alerted){
+        p.stage = 'watch';
+        renderRoster(); renderSelected();
+      }
+      if (state.demoTicks === 11 && p && p.stage !== 'critical' && !p.alerted){
+        p.v.hr = p.crit.hr - 10;
+        p.v.sbp = p.crit.sbp + 4;
+        p.v.dbp = p.crit.dbp + 3;
+        p.v.rr = p.crit.rr - 1;
+        p.v.temp = p.crit.temp - 0.4;
+        addFeed('watch', '<b>' + esc(p.name) + '</b> · vitals worsening — RR ' + Math.round(p.v.rr) + ', HR ' + Math.round(p.v.hr) + '. Requesting corroborating reads.');
+        startVerification(p, 94);
+      }
+      if (state.demoTicks >= 14 && p && p.stage === 'critical'){
+        state.autoDemoDone = true;
+      }
+    }
+  }
+
+
+  /* ============================================================
+     JS SECTION: ESPband LIVE FEED  (read-only; settings are in CONFIG.api and CONFIG.band)
+     ============================================================ */
+  function initEspband(){
+    const DATA_URL   = CONFIG.api.baseUrl + CONFIG.api.dataPath;
+    const CONFIG_URL = CONFIG.api.baseUrl + CONFIG.api.configPath;
+    const show = v => v === null || v === undefined ? '—' : String(v);
+    let lastReadingAt = null;
+
+    // Headers for every request: adds the API key from CONFIG when one is set.
+    function headers(extra){
+      const h = Object.assign({}, extra || {});
+      if (CONFIG.api.apiKey) h['x-api-key'] = CONFIG.api.apiKey;
+      return h;
+    }
+    function setBadge(text, mode){
+      const el = $('#bandStatus');
+      el.textContent = text; el.className = 'band-badge' + (mode ? ' ' + mode : '');
+    }
+
+    // --- Show one reading in the panel and update the ESPband patient in the console ---
+    function showReading(d, online){
+      $('#bandHr').textContent   = d.heartRate == null ? '—' : Math.round(d.heartRate);
+      $('#bandBp').textContent   = show(d.systolic) + '/' + show(d.diastolic);
+      $('#bandRr').textContent   = d.respiratoryRate == null ? '—' : Math.round(d.respiratoryRate);
+      $('#bandTemp').textContent = d.temperature == null ? '—' : Number(d.temperature).toFixed(1);
+      $('#bandSignal').textContent = d.signalQuality == null || Number(d.signalQuality) === 99 ? '—' : d.signalQuality;
+      const name = CONFIG.band.patientName || d.patientName;
+      $('#bandDevice').textContent = 'Device: ' + (d.deviceId || '—') + (name ? ' · ' + name : '');
+      const hasGps = d.latitude != null && d.longitude != null;
+      $('#bandLocation').textContent = hasGps ? 'Location: ' + Number(d.latitude).toFixed(5) + ', ' + Number(d.longitude).toFixed(5) : 'Location: not sent';
+      $('#bandUpdated').textContent = 'Last update: ' + (d.receivedAt ? new Date(d.receivedAt).toLocaleString() : '—');
+      $('#bandSource').textContent = 'Source: ' + (d.source || CONFIG.band.name);
+      setBadge(online ? 'LIVE' : 'STALE · waiting for device', online ? 'online' : 'stale');
+
+      const isNew = d.receivedAt !== lastReadingAt;   // only touch the console when the reading is new
+      lastReadingAt = d.receivedAt;
+      const p = byId('plive');
+      if (!p || !isNew) return;
+      if (name) { p.name = name; p.initials = name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+      const keep = (now, old) => now == null ? old : Number(now);
+      p.base.hr   = keep(d.heartRate, p.base.hr);
+      p.base.sbp  = keep(d.systolic, p.base.sbp);
+      p.base.dbp  = keep(d.diastolic, p.base.dbp);
+      p.base.rr   = keep(d.respiratoryRate, p.base.rr);
+      p.base.temp = keep(d.temperature, p.base.temp);
+      p.v = { hr:p.base.hr, sbp:p.base.sbp, dbp:p.base.dbp, rr:p.base.rr, temp:p.base.temp };
+      p.hrHist.push(p.v.hr); if (p.hrHist.length > 18) p.hrHist.shift();
+      if (hasGps){ p.lat = Number(d.latitude); p.lng = Number(d.longitude); }
+      renderRoster(); renderMarkers();
+      if (state.selectedId === 'plive') renderSelected();
+      updateKpis();
+    }
+
+    // --- Ask the backend for the latest reading ---
+    async function refresh(){
+      try{
+        const res = await fetch(DATA_URL, { cache:'no-store', headers:headers() });
+        const body = await res.json();
+        if (!res.ok || !body.ok) throw new Error(body.error || 'Backend request failed.');
+        if (body.data) showReading(body.data, body.online);
+      }catch(e){ setBadge('Backend not connected', 'offline'); }
+    }
+
+    // --- API key box (talks to CONFIG.api.configPath) ---
+    const keyInput = $('#keyInput');
+    let currentKey = '', enabled = false;
+    function keyMsg(text, isErr){ const el = $('#keyMsg'); el.textContent = text; el.className = 'band-msg' + (isErr ? ' error' : ''); }
+    function showKeyState(on){
+      enabled = on;
+      const el = $('#keyState'); el.textContent = on ? 'Key enabled' : 'No key (open)'; el.className = 'band-badge ' + (on ? 'online' : 'stale');
+      $('#keyLine').textContent = 'const char* API_KEY = "' + (keyInput.value.trim() || currentKey) + '";';
+    }
+    async function loadKey(){
+      try{
+        const r = await (await fetch(CONFIG_URL, { cache:'no-store', headers:headers() })).json();
+        if (r.canManage){ currentKey = r.apiKey || ''; if (document.activeElement !== keyInput) keyInput.value = currentKey; }
+        else keyMsg('Open this page on the server computer (http://localhost:3000) to see or change the key.', true);
+        showKeyState(Boolean(r.keyEnabled));
+      }catch(e){ $('#keyState').textContent = 'Backend not connected'; $('#keyState').className = 'band-badge offline'; }
+    }
+    async function sendKey(payload, okText){
+      try{
+        const h = headers({ 'Content-Type':'application/json' });
+        if (currentKey) h['x-api-key'] = currentKey;
+        const r = await (await fetch(CONFIG_URL, { method:'POST', headers:h, body:JSON.stringify(payload) })).json();
+        if (!r.ok) throw new Error(r.error || 'Could not save the key.');
+        currentKey = r.apiKey || ''; keyInput.value = currentKey; showKeyState(Boolean(r.keyEnabled));
+        keyMsg(okText + (currentKey ? ' Now paste the line below into the ESP32 sketch.' : ''), false);
+      }catch(e){ keyMsg(e.message, true); }
+    }
+    $('#keySave').addEventListener('click', () => { const v = keyInput.value.trim(); v ? sendKey({ apiKey:v }, 'Key saved.') : keyMsg('Type a key first.', true); });
+    $('#keyGen').addEventListener('click',  () => sendKey({ generate:true }, 'New key generated.'));
+    $('#keyOff').addEventListener('click',  () => sendKey({ apiKey:'' }, 'Key disabled.'));
+    $('#keyShow').addEventListener('click', e => { const hide = keyInput.type === 'password'; keyInput.type = hide ? 'text' : 'password'; e.currentTarget.textContent = hide ? 'Hide' : 'Show'; });
+    $('#keyCopy').addEventListener('click', () => navigator.clipboard.writeText($('#keyLine').textContent).then(() => keyMsg('Copied.', false), () => keyMsg('Copy the line by hand.', true)));
+    keyInput.addEventListener('input', () => showKeyState(enabled));
+
+    $('#bandTitle').textContent = CONFIG.band.name;
+    refresh(); loadKey();
+    setInterval(refresh, CONFIG.api.pollSeconds * 1000);
+    setInterval(loadKey, 15000);
+  }
+
+  /* ============ JS SECTION: INIT ============ */
+  function init(){
+    initHeroEcg();
+    renderRoster();
+    MapView.init();
+    renderMarkers();
+    renderSelected();
+    renderAlerts();
+    seedFeed();
+    updateKpis();
+    tickClock();
+    updateMapFoot();
+    initEspband();
+
+
+  // Map buttons
+  $('#mapZoomIn').addEventListener('click', () => MapView.zoom(1));
+  $('#mapZoomOut').addEventListener('click', () => MapView.zoom(-1));
+  $('#mapReset').addEventListener('click', () => MapView.reset());
+
+    if (REDUCED){
+      // fewer moving parts for reduced-motion users
+      $('#heroHr').textContent = '88';
+    }
+
+    // start the scripted demonstration only when the console is on screen
+    const consoleEl = $('#console');
+    if ('IntersectionObserver' in window && consoleEl){
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) state.consoleSeen = true; });
+      }, { threshold: 0.25 });
+      io.observe(consoleEl);
+    } else {
+      state.consoleSeen = true;
+    }
+
+    setInterval(loop, 1200);
+    setInterval(tickClock, 1000);
+    setInterval(() => { if (!state.fileOpenFor) updateMapFoot(); }, 3000);
+
+    setTimeout(() => toast('ok', 'Command center connected', '10 patients · vitals, files and location streaming'), 1400);
+    setTimeout(() => addFeed('info', 'AI re-baselined all 10 patients against their last 6 h of vitals.'), 6200);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+<script>
+/* ===== REDESIGN LAYER: scroll effects only (does not touch app logic) ===== */
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('x-js');
+  document.querySelectorAll('.x-draw').forEach(function(p){try{p.style.setProperty('--len',Math.ceil(p.getTotalLength()))}catch(e){}});
+  // stagger siblings
+  document.querySelectorAll('[data-reveal]').forEach(function(el){
+    var sibs=[].filter.call(el.parentNode.children,function(c){return c.hasAttribute('data-reveal')});
+    el.style.setProperty('--d',(sibs.indexOf(el)*0.08)+'s');
+  });
+  function countUp(b){
+    var to=+b.dataset.to,dec=+b.dataset.dec,suf=b.dataset.suf,t0=null;
+    if(reduce)return;
+    function f(t){t0=t0||t;var k=Math.min((t-t0)/1200,1),e=1-Math.pow(1-k,3);b.textContent=(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f);
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;
+    e.target.classList.add('in');
+    if(e.target.classList.contains('stats'))e.target.querySelectorAll('[data-to]').forEach(countUp);
+    io.unobserve(e.target);
+  })},{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('[data-reveal],.stats,.x-care-ecg .x-draw').forEach(function(el){io.observe(el)});
+  // active nav link
+  var links=[].slice.call(document.querySelectorAll('.nav-links a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var bar=document.querySelector('.x-progress'),rail=document.querySelector('.x-rail'),steps=document.querySelectorAll('.step'),card=document.querySelector('.hero .monitor-card');
+  function onScroll(){
+    var h=document.documentElement,y=h.scrollTop,max=h.scrollHeight-innerHeight;
+    bar.style.setProperty('--p',max>0?y/max:0);
+    var cur=-1;secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+    if(rail){var r=rail.parentNode.getBoundingClientRect(),k=Math.max(0,Math.min(1,(innerHeight*.85-r.top)/(r.height+innerHeight*.3)));
+      rail.style.setProperty('--rail',k);steps.forEach(function(s,i){s.classList.toggle('lit',k>=(i+.5)/steps.length)})}
+    if(card&&!reduce&&y<innerHeight)card.style.transform='translateY('+(y*-0.06)+'px) rotate('+(y*0.004)+'deg)';
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  // gentle tilt on the preview card
+  if(card&&!reduce)card.parentNode.addEventListener('mousemove',function(e){var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,yy=(e.clientY-r.top)/r.height-.5;card.style.transform='perspective(800px) rotateY('+(x*6)+'deg) rotateX('+(-yy*6)+'deg)'});
+})();
+
+</script>
+<script>
+/* tabs + "View All" for the compressed portal (UI only) */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.x-tabs [data-tab]'));
+  function show(id){tabs.forEach(function(t){var on=t.dataset.tab===id;t.setAttribute('aria-selected',on);document.getElementById(t.dataset.tab).hidden=!on;if(on)t.classList.remove('x-ping')})}
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.tab)})});
+  var list=document.getElementById('rosterList');
+  if(list)list.addEventListener('click',function(e){if(e.target.closest('.patient'))show('xpVitals')});
+  var al=document.getElementById('alertList'),alTab=document.querySelector('[data-tab="xpAlerts"]'),n=0;
+  if(al&&alTab&&'MutationObserver' in window)new MutationObserver(function(){
+    var c=al.querySelectorAll('.alert-card').length;
+    if(c>n){if(document.getElementById('xpAlerts').hidden)alTab.classList.add('x-ping')}
+    n=c;
+  }).observe(al,{childList:true,subtree:true});
+  var btn=document.querySelector('.x-viewall');
+  if(btn&&list)btn.addEventListener('click',function(){var on=list.classList.toggle('x-all');btn.setAttribute('aria-expanded',on);btn.textContent=on?'Show less':'View All'});
+})();
+
+</script>
+</body>
+</html>

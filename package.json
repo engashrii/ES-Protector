@@ -1,0 +1,12 @@
+{
+  "name": "es-protector-espband-control",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small ESPband telemetry backend and ES PROTECTOR frontend",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
